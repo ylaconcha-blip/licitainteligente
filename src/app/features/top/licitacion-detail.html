@@ -1,0 +1,175 @@
+@let l = licitacion();
+@let d = l.detalle;
+<article class="panel mt-2">
+  <div class="row-between mb-1">
+    <h3 class="grow">{{ l.nombre || 'Sin nombre' }}</h3>
+    <a [href]="urlPortal()" target="_blank" rel="noopener" class="text-xs">Ver en portal →</a>
+  </div>
+  <div class="text-xs muted mb-1">
+    ID: <b>{{ l.codigo }}</b> · Organismo: <b>{{ l.organismo || '—' }}</b>
+  </div>
+  <app-source-legend />
+
+  @if (l.riesgo.score > 20) {
+    <div
+      class="notice"
+      [style.background]="nivelRiesgo().fondo"
+      [style.color]="nivelRiesgo().color"
+    >
+      <b>🟡 Análisis riesgo ({{ l.riesgo.score }}/100 · {{ nivelRiesgo().etiqueta }}):</b>
+      {{ l.riesgo.senales.join(' · ') }}
+    </div>
+  }
+
+  <div class="data-grid">
+    <app-data-item
+      etiqueta="Organismo"
+      [valor]="l.organismo"
+      [fuente]="l.organismo ? 'real' : 'nd'"
+    />
+    <app-data-item etiqueta="ID licitación" [valor]="l.codigo" />
+    <app-data-item
+      etiqueta="Monto estimado"
+      [valor]="
+        l.montoEstimado > 0 ? (l.montoEstimado | clp) + ' ' + l.moneda : d ? 'No publicado' : ''
+      "
+      [fuente]="d || l.montoEstimado > 0 ? 'real' : 'nd'"
+    />
+    <app-data-item etiqueta="Tipo" [valor]="l.tipo" [fuente]="l.tipo ? 'real' : 'nd'" />
+    @if (d) {
+      <app-data-item
+        etiqueta="Días para cierre"
+        [valor]="l.diasCierre > 0 ? l.diasCierre + ' días' : '—'"
+        [tono]="tonoCierre()"
+      />
+      <app-data-item
+        etiqueta="Reclamos"
+        [valor]="l.reclamos > 0 ? l.reclamos + ' reclamo(s)' : 'Sin reclamos'"
+        [tono]="l.reclamos > 0 ? 'red' : 'green'"
+      />
+      <app-data-item
+        etiqueta="Convocatoria"
+        [valor]="l.convocatoria === 0 ? 'Cerrada' : l.convocatoria === 1 ? 'Abierta' : '—'"
+        [tono]="l.convocatoria === 0 ? 'red' : 'green'"
+      />
+      <app-data-item
+        etiqueta="Toma de Razón"
+        [valor]="l.tomaRazon === 1 ? 'Sí (Contraloría)' : siNo(l.tomaRazon)"
+        [tono]="l.tomaRazon === 1 ? 'green' : ''"
+      />
+    } @else {
+      <app-data-item etiqueta="Días para cierre" fuente="nd" />
+      <app-data-item etiqueta="Reclamos" fuente="nd" />
+      <app-data-item etiqueta="Convocatoria" fuente="nd" />
+      <app-data-item etiqueta="Toma de Razón" fuente="nd" />
+    }
+  </div>
+
+  @if (d) {
+    <div class="data-grid">
+      <app-data-item etiqueta="Modalidad pago" [valor]="d.modalidadPago || '—'" />
+      <app-data-item etiqueta="Duración contrato" [valor]="d.duracion || '—'" />
+      <app-data-item etiqueta="Renovable" [valor]="siNo(d.renovable)" />
+      <app-data-item etiqueta="Subcontratación" [valor]="siNo(d.subcontratacion)" />
+      <app-data-item
+        etiqueta="Cierre"
+        [valor]="l.fechaCierre ? (l.fechaCierre | date: 'dd MMM yyyy') : '—'"
+      />
+      <app-data-item
+        etiqueta="Apertura técnica"
+        [valor]="d.fechaAperturaTecnica ? (d.fechaAperturaTecnica | date: 'dd MMM') : '—'"
+      />
+      <app-data-item
+        etiqueta="Adj. estimada"
+        [valor]="d.fechaAdjudicacionEstimada ? (d.fechaAdjudicacionEstimada | date: 'dd MMM') : '—'"
+      />
+      <app-data-item etiqueta="Región" [valor]="l.region || '—'" />
+    </div>
+    @if (d.responsableContrato) {
+      <div class="panel text-xs">
+        <b>🟢 Responsable contrato:</b> {{ d.responsableContrato }}
+        @if (d.emailContrato) {
+          · <a [href]="'mailto:' + d.emailContrato">{{ d.emailContrato }}</a>
+        }
+        @if (d.fonoContrato) {
+          · {{ d.fonoContrato }}
+        }
+      </div>
+    }
+    @if (l.descripcion) {
+      <p class="text-xs muted mb-1">
+        <b>🟢 Descripción:</b>
+        {{ l.descripcion.length > 300 ? l.descripcion.slice(0, 300) + '…' : l.descripcion }}
+      </p>
+    }
+    @if (d.items.length) {
+      <hr class="sep" />
+      <div class="sec-title">🟢 Ítems licitados ({{ d.items.length }}) · datos reales API</div>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Producto/Servicio</th>
+              <th>Cantidad</th>
+              <th>Proveedor adjudicado</th>
+              <th>Precio unit.</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (it of d.items; track $index) {
+              <tr>
+                <td>{{ it.correlativo ?? '—' }}</td>
+                <td>{{ it.producto || '—' }}</td>
+                <td>{{ it.cantidad ?? '—' }} {{ it.unidad }}</td>
+                <td>
+                  {{ it.proveedorAdjudicado || 'Pendiente' }}
+                  @if (it.rutProveedor) {
+                    <span class="faint">({{ it.rutProveedor }})</span>
+                  }
+                </td>
+                <td class="bold">{{ it.montoUnitario | clp }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      @if (concentracion()) {
+        <div class="notice notice-warn mt-1">
+          🟡 Análisis: todos los ítems adjudicados al mismo proveedor — señal de concentración.
+        </div>
+      }
+    }
+  } @else {
+    <p class="text-xs faint mb-1">Detalle extendido no disponible para esta licitación.</p>
+  }
+  @if (l.actaUrl) {
+    <p class="text-xs mt-1">
+      <a [href]="l.actaUrl" target="_blank" rel="noopener">🟢 Ver acta de adjudicación →</a>
+    </p>
+  }
+
+  @if (prediccionVigente()) {
+    <app-ai-result
+      [cargando]="ia.cargando()"
+      [error]="ia.error()"
+      [texto]="ia.texto()"
+      titulo="Predicción IA — basada en datos reales + análisis"
+      tono="green"
+    />
+  }
+
+  <div class="row mt-1">
+    <button
+      type="button"
+      class="btn btn-primary btn-sm"
+      [disabled]="ia.cargando() || (prediccionVigente() && !!ia.texto())"
+      (click)="predecir()"
+    >
+      🔵 Predicción IA
+    </button>
+    <a class="btn btn-sm" routerLink="/participaciones" [queryParams]="{ codigo: l.codigo }"
+      >Registrar participación ↗</a
+    >
+  </div>
+</article>

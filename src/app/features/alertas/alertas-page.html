@@ -1,0 +1,63 @@
+<form class="panel" [formGroup]="form" (ngSubmit)="agregar()">
+  <h3>Configurar alerta <span class="text-xs muted">(se guarda para la empresa activa)</span></h3>
+  <div class="g2">
+    <div class="fg">
+      <label for="a-kw">Palabra clave</label
+      ><input
+        id="a-kw"
+        formControlName="keyword"
+        placeholder="capacitación SAG, producción audiovisual…"
+      />
+    </div>
+    <div class="fg">
+      <label for="a-score">Score mínimo (%)</label
+      ><input id="a-score" type="number" formControlName="scoreMinimo" />
+    </div>
+  </div>
+  <div class="g2">
+    <div class="fg">
+      <label for="a-min">Monto mínimo CLP</label
+      ><input id="a-min" type="number" formControlName="montoMinimo" />
+    </div>
+    <div class="fg">
+      <label for="a-max">Monto máximo CLP</label
+      ><input id="a-max" type="number" formControlName="montoMaximo" />
+    </div>
+  </div>
+  <button type="submit" class="btn btn-primary" [disabled]="form.invalid">Agregar alerta</button>
+</form>
+
+@for (a of store.alertas(); track a.id) {
+  <div class="alert-card">
+    <div>
+      <div class="bold">"{{ a.keyword }}"</div>
+      <div class="text-xs muted">
+        {{ nombreEmpresa(a.empresaId) }} · Score mín: {{ a.scoreMinimo }}% ·
+        {{ a.montoMinimo | millones: '$0M' }}–{{ a.montoMaximo | millones }}
+      </div>
+    </div>
+    <button
+      type="button"
+      class="btn btn-danger btn-sm"
+      [attr.aria-label]="'Eliminar alerta ' + a.keyword"
+      (click)="store.eliminar(a.id)"
+    >
+      ✕
+    </button>
+  </div>
+}
+
+@if (activadas().length) {
+  <div class="panel mt-2">
+    <h3>Licitaciones que activan alertas ({{ activadas().length }})</h3>
+    @for (l of activadas(); track l.codigo) {
+      <div class="alert-card">
+        <div>
+          <div class="text-sm bold">{{ l.nombre }}</div>
+          <div class="text-xs muted">{{ l.organismo || '—' }} · {{ l.score }}%</div>
+        </div>
+        <a class="btn btn-primary btn-sm" routerLink="/top">Ver ↗</a>
+      </div>
+    }
+  </div>
+}

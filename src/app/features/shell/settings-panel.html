@@ -1,0 +1,45 @@
+@if (settings.tieneTicket() && !editandoTicket()) {
+  <div class="setup-bar setup-ticket-ok">
+    <span>✓ Ticket Mercado Público: {{ settings.ticketEnmascarado() }}</span>
+    <button type="button" class="btn btn-sm" (click)="editandoTicket.set(true)">Cambiar</button>
+  </div>
+} @else {
+  <form class="setup-bar setup-ticket" (ngSubmit)="guardarTicket()">
+    <label for="ticket-mp"
+      >Ticket Mercado Público (sin ticket la app usa datos de demostración)</label
+    >
+    <div class="row">
+      <input
+        id="ticket-mp"
+        class="input"
+        type="password"
+        autocomplete="off"
+        [formControl]="ticket"
+        placeholder="XXXXXXXX-XXXX-…"
+      />
+      <button type="submit" class="btn btn-primary btn-sm">Guardar</button>
+    </div>
+  </form>
+}
+
+@if (settings.tieneAnthropic() && !editandoKey()) {
+  <div class="setup-bar setup-ok">
+    <span>✓ API key Anthropic activa (solo para funciones 🔵)</span>
+    <button type="button" class="btn btn-sm" (click)="editandoKey.set(true)">Cambiar</button>
+  </div>
+} @else {
+  <form class="setup-bar setup-warn" (ngSubmit)="guardarKey()">
+    <label for="anthropic-key">API key de Anthropic (opcional: habilita las predicciones 🔵)</label>
+    <div class="row">
+      <input
+        id="anthropic-key"
+        class="input"
+        type="password"
+        autocomplete="off"
+        [formControl]="key"
+        placeholder="sk-ant-…"
+      />
+      <button type="submit" class="btn btn-primary btn-sm">Guardar</button>
+    </div>
+  </form>
+}

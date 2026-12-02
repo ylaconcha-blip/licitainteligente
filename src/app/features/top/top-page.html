@@ -1,0 +1,125 @@
+@if (store.estado() === 'barriendo') {
+  <div
+    class="progress-multi"
+    role="progressbar"
+    [attr.aria-valuenow]="store.progreso().porcentaje"
+    aria-valuemin="0"
+    aria-valuemax="100"
+  >
+    <div class="progress-multi-fill" [style.width.%]="store.progreso().porcentaje"></div>
+  </div>
+  <app-loading [mensaje]="store.progreso().texto" />
+} @else {
+  @if (store.aviso()) {
+    <div class="notice notice-warn">{{ store.aviso() }}</div>
+  }
+  @if (store.resumen(); as r) {
+    <div class="notice notice-info">
+      🟢 API en vivo · {{ r.recibidas }} recibidas en {{ config.barridoDias }} días ·
+      {{ r.unicas }} únicas
+      @if (r.activasDisponible) {
+        (+{{ r.antiguas }} vigentes más antiguas)
+      } @else {
+        · consulta de vigentes antiguas no disponible
+      }
+      · <b>{{ r.vigentes }} vigentes</b> · {{ r.descartadas }} cerradas o vencidas descartadas
+    </div>
+    @if (r.errores.length) {
+      <div class="notice notice-warn">
+        ⚠ {{ r.errores.length }} día(s) con error: {{ r.errores[0] }}
+      </div>
+    }
+  }
+
+  <div class="row-between mb-1">
+    <div class="filters" role="group" aria-label="Filtros">
+      @for (c of chips(); track c.filtro) {
+        <button
+          type="button"
+          class="chip"
+          [class]="c.clase"
+          [class.active]="store.filtro() === c.filtro"
+          (click)="store.filtro.set(c.filtro)"
+        >
+          {{ c.texto }}
+        </button>
+      }
+    </div>
+    <label class="text-xs muted"
+      >Mostrar
+      <select class="select" [value]="store.modo()" (change)="cambiarModo($event)">
+        <option value="top">
+          Top {{ config.topVigentes }} vigentes + Top {{ config.topRecientes }} recientes
+        </option>
+        <option value="todas">Todas</option>
+      </select>
+    </label>
+  </div>
+
+  @if (store.estado() === 'en-vivo' && store.sinDetalle() > 0) {
+    <div class="text-xs muted mb-1 row">
+      @if (store.cargandoDetalle()) {
+        <span class="spinner"></span>{{ store.avisoDetalle() }}
+      } @else {
+        <span>El listado de MP no trae organismo ni monto.</span>
+        <button type="button" class="btn btn-sm" (click)="store.cargarDetalles(porCargar)">
+          Cargar detalle de las {{ porCargar }} visibles
+        </button>
+        <button type="button" class="btn btn-sm" (click)="cargarMas()">Cargar 15 más</button>
+        <span class="faint"
+          >(1 llamada por licitación a tu cuota MP; caché 12 h) ·
+          {{ store.sinDetalle() }} pendientes</span
+        >
+        @if (store.avisoDetalle()) {
+          <span class="notice notice-warn">{{ store.avisoDetalle() }}</span>
+        }
+      }
+    </div>
+  }
+
+  @if (!store.filtradas().length) {
+    <div class="loading">Sin licitaciones para este filtro.</div>
+  } @else {
+    @let vig = store.grupoVigentes();
+    <h4 class="sec-title">
+      {{ store.modo() === 'top' ? 'Top ' + config.topVigentes + ' ' : '' }}vigentes
+      <span class="muted"
+        >· publicadas hace {{ config.diasRecientes }}+ días, aún abiertas ·
+        {{ vig.visibles.length }} de {{ vig.total }}</span
+      >
+    </h4>
+    @for (l of vig.visibles; track l.codigo; let i = $index) {
+      <app-licitacion-card
+        [licitacion]="l"
+        [posicion]="i + 1"
+        [seleccionada]="store.seleccionada()?.codigo === l.codigo"
+        (seleccionar)="store.seleccionar($event)"
+      />
+    } @empty {
+      <p class="text-sm faint mb-2">Ninguna en este grupo.</p>
+    }
+
+    @let rec = store.grupoRecientes();
+    <h4 class="sec-title mt-2">
+      {{ store.modo() === 'top' ? 'Top ' + config.topRecientes + ' ' : '' }}recién publicadas
+      <span class="muted"
+        >· últimos {{ config.diasRecientes }} días · {{ rec.visibles.length }} de
+        {{ rec.total }}</span
+      >
+    </h4>
+    @for (l of rec.visibles; track l.codigo; let i = $index) {
+      <app-licitacion-card
+        [licitacion]="l"
+        [posicion]="i + 1"
+        [seleccionada]="store.seleccionada()?.codigo === l.codigo"
+        (seleccionar)="store.seleccionar($event)"
+      />
+    } @empty {
+      <p class="text-sm faint">Ninguna en este grupo.</p>
+    }
+  }
+
+  @if (store.seleccionada(); as sel) {
+    <app-licitacion-detail [licitacion]="sel" />
+  }
+}

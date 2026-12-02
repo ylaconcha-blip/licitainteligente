@@ -1,0 +1,94 @@
+<div class="row mb-2">
+  <label class="visually-hidden" for="ca-filtro">Filtrar resultados</label>
+  <input
+    id="ca-filtro"
+    class="input grow"
+    [value]="store.filtroTexto()"
+    (input)="filtrar($event)"
+    placeholder="filtrar resultados (ej: zunchos, EPP)"
+  />
+  <label class="visually-hidden" for="ca-region">Región</label>
+  <select id="ca-region" class="select" [value]="store.region()" (change)="cambiarRegion($event)">
+    <option value="">Todo Chile</option>
+    @for (r of regiones; track r[0]) {
+      <option [value]="r[0]" [selected]="store.region() === r[0]">{{ r[0] }} · {{ r[1] }}</option>
+    }
+  </select>
+  <label class="visually-hidden" for="ca-solo">Mostrar</label>
+  <select id="ca-solo" class="select" (change)="alternarSolo($event)">
+    <option value="rel" [selected]="store.soloRelevantes()">Solo relevantes para la empresa</option>
+    <option value="todas" [selected]="!store.soloRelevantes()">Todas</option>
+  </select>
+  <button
+    type="button"
+    class="btn btn-primary"
+    [disabled]="store.barriendo()"
+    (click)="store.barrerSiCorresponde(true)"
+  >
+    ↻ Barrer Compra Ágil
+  </button>
+</div>
+
+@if (store.barriendo()) {
+  <app-loading mensaje="Barriendo Compra Ágil abierta…" />
+} @else {
+  @if (store.infoBarrido(); as info) {
+    @if (info.error) {
+      <div class="ai-box ai-red">{{ info.error }}</div>
+    }
+    <div class="text-xs muted mb-1">
+      🟢 {{ info.total }} publicadas en 3 días
+      @if (store.topeRevisado()) {
+        (tope de revisión alcanzado)
+      }
+      · {{ store.totalAbiertas() }} vigentes · mostrando {{ store.visibles().length }}
+      @if (info.hora) {
+        · barrido {{ info.hora | date: 'HH:mm' }}
+      }
+    </div>
+  }
+  @for (ca of store.visibles(); track ca.codigo; let i = $index) {
+    <button
+      type="button"
+      class="licit-card"
+      [class.selected]="seleccion()?.compra?.codigo === ca.codigo"
+      (click)="seleccionar(ca)"
+    >
+      <div class="licit-header">
+        <div class="licit-title">{{ i + 1 }}. {{ ca.nombre || 'Sin nombre' }}</div>
+        <span class="score-badge" [class]="claseScore(ca.score)">{{ ca.score }}%</span>
+      </div>
+      <div class="licit-meta">
+        <span>{{ ca.organismo || '—' }}</span>
+        <span>Cierre: {{ ca.fechaCierre ? (ca.fechaCierre | date: 'dd MMM HH:mm') : '—' }}</span>
+        <span>{{ ca.montoDisponible | clp }}</span>
+        <span class="faint">ID: {{ ca.codigo }}</span>
+      </div>
+      <div class="row">
+        <span class="tag tag-gray">{{
+          ca.ofertasRecibidas > 0 ? ca.ofertasRecibidas + ' oferta(s)' : 'sin ofertas'
+        }}</span>
+        <span class="tag tag-gray">{{ ca.region || '—' }}</span>
+      </div>
+      <app-score-bar [valor]="ca.score" />
+    </button>
+  } @empty {
+    @if (store.infoBarrido() && !store.infoBarrido()?.error) {
+      <div class="loading">
+        {{
+          store.soloRelevantes() && !store.filtroTexto()
+            ? 'Ninguna coincide con las keywords de la empresa. Cambia a «Todas».'
+            : 'Sin resultados.'
+        }}
+      </div>
+    }
+  }
+
+  @if (seleccion(); as sel) {
+    @if (sel.cargando) {
+      <app-loading mensaje="Cargando detalle…" />
+    } @else {
+      <app-compra-agil-detalle [compra]="sel.compra" [detalle]="sel.detalle" />
+    }
+  }
+}

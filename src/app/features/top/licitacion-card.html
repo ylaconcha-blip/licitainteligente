@@ -1,0 +1,53 @@
+@let l = licitacion();
+<button
+  type="button"
+  class="licit-card"
+  [class.selected]="seleccionada()"
+  [class.risk-flagged]="marcada()"
+  (click)="seleccionar.emit(l.codigo)"
+>
+  <div class="licit-header">
+    <div class="licit-title">{{ posicion() }}. {{ l.nombre || 'Sin nombre' }}</div>
+    <span class="score-badge" [class]="claseScore()">{{ l.score }}%</span>
+  </div>
+  <div class="licit-meta">
+    <span>{{
+      l.organismo || (l.detalle ? 'Organismo no disponible' : 'Organismo: pendiente de detalle')
+    }}</span>
+    <span>Cierre: {{ l.fechaCierre ? (l.fechaCierre | date: 'dd MMM') : '—' }}</span>
+    <span>{{ l.montoEstimado | millones }}</span>
+    <span class="faint">ID: {{ l.codigo }}</span>
+  </div>
+  <div class="row">
+    <span class="tag" [class]="l.diasPublicada === 0 ? 'tag-ok' : 'tag-gray'">{{
+      publicada()
+    }}</span>
+    @if (l.tipo) {
+      <span class="tag tag-gray">{{ l.tipo }}</span>
+    }
+    @if (subrubro(); as sr) {
+      <span class="tag" [class]="'tag-' + sr.tono">{{ sr.label }}</span>
+    }
+    @if (l.tieneAlerta) {
+      <span class="tag tag-alert">🔔 Alerta</span>
+    }
+    @if (l.diasCierre > 0 && l.diasCierre <= 5) {
+      <span class="tag tag-risk">{{ l.diasCierre }}d cierre</span>
+    }
+    @if (l.reclamos > 0) {
+      <span class="tag tag-risk">{{ l.reclamos }} rec.</span>
+    }
+    @if (l.convocatoria === 0) {
+      <span class="tag tag-risk">Cerrada</span>
+    }
+    @if (l.tomaRazon === 1) {
+      <span class="tag tag-ok">Contraloría</span>
+    }
+    @if (l.riesgo.score > 20) {
+      <span class="tag" [style.background]="nivelRiesgo().fondo" [style.color]="nivelRiesgo().color"
+        >⚠ {{ l.riesgo.score }}</span
+      >
+    }
+  </div>
+  <app-score-bar [valor]="l.score" />
+</button>

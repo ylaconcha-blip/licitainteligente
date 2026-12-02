@@ -1,0 +1,113 @@
+<form class="row mb-1" [formGroup]="form" (ngSubmit)="buscar()">
+  <label class="visually-hidden" for="cah-kw">Keyword</label>
+  <input
+    id="cah-kw"
+    class="input grow"
+    formControlName="keyword"
+    placeholder="keyword"
+    (focus)="usarKeyword()"
+  />
+  <label class="visually-hidden" for="cah-dias">Período</label>
+  <select id="cah-dias" class="select" formControlName="dias">
+    @for (d of [30, 60, 90, 180, 365]; track d) {
+      <option [ngValue]="d">{{ d }} días</option>
+    }
+  </select>
+  <label class="visually-hidden" for="cah-region">Región</label>
+  <select id="cah-region" class="select" formControlName="region">
+    <option value="">Todo Chile</option>
+    @for (r of regiones; track r[0]) {
+      <option [value]="r[0]">{{ r[0] }} · {{ r[1] }}</option>
+    }
+  </select>
+  <label class="visually-hidden" for="cah-max">Detalles nuevos</label>
+  <select
+    id="cah-max"
+    class="select"
+    formControlName="maxDetalles"
+    title="Cada detalle nuevo consume cuota"
+  >
+    @for (n of [10, 15, 30, 50]; track n) {
+      <option [ngValue]="n">{{ n }} detalles</option>
+    }
+  </select>
+  <button
+    type="submit"
+    class="btn btn-primary"
+    [disabled]="form.invalid || !!store.progresoHistorial()"
+  >
+    Buscar ↗
+  </button>
+</form>
+<p class="text-xs faint mb-2">
+  Cada detalle nuevo consume una llamada de tu cuota diaria. Los ya guardados no gastan cuota.
+</p>
+
+@if (store.progresoHistorial()) {
+  <app-loading [mensaje]="store.progresoHistorial()" />
+}
+@if (error()) {
+  <div class="ai-box ai-red">{{ error() }}</div>
+}
+
+@if (resultado(); as r) {
+  <div class="text-xs muted mb-1">
+    🟢 {{ r.encontradas }} adjudicaciones encontradas · {{ r.nuevas }} detalles nuevos ·
+    {{ r.enCache }} ya en caché
+    @if (r.sinDetalle) {
+      · {{ r.sinDetalle }} sin detalle (límite o cuota)
+    }
+  </div>
+  @if (r.cuotaAgotada) {
+    <div class="notice notice-warn">
+      Se agotó la cuota durante la carga. Lo cargado quedó guardado; continúa mañana.
+    </div>
+  }
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Nombre</th>
+          <th>Organismo</th>
+          <th>Ganador</th>
+          <th>Monto adj.</th>
+          <th>Of.</th>
+          <th>Fecha</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (a of filas(); track a.codigo) {
+          <tr>
+            <td class="faint">{{ a.codigo }}</td>
+            <td [title]="a.nombre">{{ a.nombre.slice(0, 38) }}</td>
+            <td>{{ (a.organismo || '—').slice(0, 24) }}</td>
+            <td class="bold ok-text">
+              {{ a.ganador || 'no identificado' }}
+              @if (a.ganadorEsEmt) {
+                <span class="tag tag-ok">EMT</span>
+              }
+            </td>
+            <td>{{ a.montoGanador | clp }}</td>
+            <td>{{ a.oferentes || '—' }}</td>
+            <td>{{ a.fecha }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <button
+    type="button"
+    class="btn btn-primary btn-sm mt-1"
+    [disabled]="ia.cargando()"
+    (click)="analizar()"
+  >
+    🔵 Analizar mercado con IA
+  </button>
+  <app-ai-result
+    [cargando]="ia.cargando()"
+    [error]="ia.error()"
+    [texto]="ia.texto()"
+    titulo="Predicción IA"
+  />
+}

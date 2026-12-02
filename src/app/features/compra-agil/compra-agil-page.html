@@ -1,0 +1,91 @@
+<section class="panel">
+  <h3>Compra Ágil · oportunidades abiertas e historial de adjudicaciones</h3>
+  <p class="text-sm muted mb-1">
+    API v2 de Mercado Público (tope 100 UTM) vía proxy. El barrido se hace solo al abrir esta
+    sección.
+  </p>
+  <form class="row mb-1" (ngSubmit)="guardarProxy()">
+    <label class="text-xs muted" for="ca-proxy">Proxy:</label>
+    <input id="ca-proxy" class="input grow" [formControl]="proxy" />
+    <button type="submit" class="btn btn-sm">Guardar</button>
+  </form>
+  <div class="sec-title">Keywords de la empresa activa</div>
+  <div class="filters" role="group" aria-label="Keywords">
+    @for (k of keywords(); track k) {
+      <button
+        type="button"
+        class="chip"
+        [class.active]="keywordElegida() === k"
+        (click)="elegirKeyword(k)"
+      >
+        {{ k }}
+      </button>
+    } @empty {
+      <span class="text-xs faint">Esta empresa no tiene keywords. Agrégalas en Mis empresas.</span>
+    }
+  </div>
+</section>
+
+<div class="metrics">
+  <div class="metric">
+    <div class="metric-label">Abiertas (barrido)</div>
+    <div class="metric-value">{{ store.totalAbiertas() || '—' }}</div>
+  </div>
+  <div class="metric">
+    <div class="metric-label">Relevantes</div>
+    <div class="metric-value accent">{{ store.totalRelevantes() || '—' }}</div>
+  </div>
+  <div class="metric">
+    <div class="metric-label">Adjudicaciones en caché</div>
+    <div class="metric-value">{{ store.historial().length }}</div>
+  </div>
+  <div class="metric">
+    <div class="metric-label">Proveedores ganadores</div>
+    <div class="metric-value">{{ store.proveedoresGanadores() }}</div>
+  </div>
+</div>
+
+<div class="inner-tabs" role="tablist">
+  <button
+    type="button"
+    role="tab"
+    class="inner-tab"
+    [class.active]="pestana() === 'activas'"
+    [attr.aria-selected]="pestana() === 'activas'"
+    (click)="pestana.set('activas')"
+  >
+    Activas
+  </button>
+  <button
+    type="button"
+    role="tab"
+    class="inner-tab"
+    [class.active]="pestana() === 'historial'"
+    [attr.aria-selected]="pestana() === 'historial'"
+    (click)="pestana.set('historial')"
+  >
+    Historial adjudicaciones
+  </button>
+  <button
+    type="button"
+    role="tab"
+    class="inner-tab"
+    [class.active]="pestana() === 'analisis'"
+    [attr.aria-selected]="pestana() === 'analisis'"
+    (click)="pestana.set('analisis')"
+  >
+    Competidores y precios
+  </button>
+</div>
+
+@switch (pestana()) {
+  @case ('activas') {
+    <app-compra-agil-activas />
+  }
+  @case ('historial') {
+    <app-compra-agil-historial [keyword]="keywordElegida()" />
+  }
+  @case ('analisis') {
+    <app-compra-agil-analisis />
+  }
+}

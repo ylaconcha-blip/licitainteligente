@@ -1,0 +1,211 @@
+<h3>Inteligencia histórica · ¿Quién gana en tu rubro?</h3>
+<p class="text-sm muted mb-2">
+  Adjudicaciones reales (API OCDS de ChileCompra). Muestrea 4 días por mes: no es exhaustivo.
+  <b>Módulo pendiente de revisión.</b>
+</p>
+
+<div class="inner-tabs" role="tablist">
+  <button
+    type="button"
+    role="tab"
+    class="inner-tab"
+    [class.active]="pestana() === 'buscar'"
+    [attr.aria-selected]="pestana() === 'buscar'"
+    (click)="pestana.set('buscar')"
+  >
+    Buscar adjudicaciones
+  </button>
+  <button
+    type="button"
+    role="tab"
+    class="inner-tab"
+    [class.active]="pestana() === 'competidores'"
+    [attr.aria-selected]="pestana() === 'competidores'"
+    (click)="pestana.set('competidores')"
+  >
+    Mis competidores
+  </button>
+  <button
+    type="button"
+    role="tab"
+    class="inner-tab"
+    [class.active]="pestana() === 'precios'"
+    [attr.aria-selected]="pestana() === 'precios'"
+    (click)="pestana.set('precios')"
+  >
+    Precios de referencia
+  </button>
+</div>
+
+@switch (pestana()) {
+  @case ('buscar') {
+    <form class="row mb-2" [formGroup]="form" (ngSubmit)="buscar()">
+      <label class="visually-hidden" for="h-kw">Palabra clave</label>
+      <input
+        id="h-kw"
+        class="input grow"
+        formControlName="keyword"
+        placeholder="ej: producción audiovisual, SAG, insumos industriales…"
+      />
+      <label class="visually-hidden" for="h-anio">Año</label>
+      <select id="h-anio" class="select" formControlName="anio">
+        @for (a of anios; track a) {
+          <option [ngValue]="a">{{ a }}</option>
+        }
+      </select>
+      <label class="visually-hidden" for="h-mes">Mes</label>
+      <select id="h-mes" class="select" formControlName="mes">
+        @for (m of meses; track m; let i = $index) {
+          <option [ngValue]="i + 1">{{ m }}</option>
+        }
+      </select>
+      <button type="button" class="btn btn-sm" (click)="usarKeywordsEmpresa()">
+        Usar keywords de la empresa
+      </button>
+      <button type="submit" class="btn btn-primary" [disabled]="form.invalid || !!store.progreso()">
+        Buscar ↗
+      </button>
+    </form>
+
+    @if (store.progreso()) {
+      <app-loading [mensaje]="store.progreso()" />
+    }
+    @if (error()) {
+      <div class="ai-box ai-red">{{ error() }}</div>
+    }
+
+    @if (resultados(); as r) {
+      @if (!r.length) {
+        <p class="text-sm muted">
+          No se encontraron licitaciones adjudicadas con esa keyword en el período.
+        </p>
+      } @else {
+        @let s = resumen();
+        <div class="data-grid">
+          <div class="data-item">
+            <div class="di-label">Licitaciones encontradas</div>
+            <div class="di-val">{{ s.total }}</div>
+          </div>
+          <div class="data-item">
+            <div class="di-label">Con datos OCDS</div>
+            <div class="di-val green">{{ s.conOcds }}</div>
+          </div>
+          <div class="data-item">
+            <div class="di-label">Monto total adjudicado</div>
+            <div class="di-val">{{ s.montoTotal | millones: '$0M' }}</div>
+          </div>
+          <div class="data-item">
+            <div class="di-label">Proveedores únicos</div>
+            <div class="di-val">{{ s.proveedores }}</div>
+          </div>
+        </div>
+        @if (s.top.length) {
+          <div class="sec-title">🟢 Top proveedores adjudicados</div>
+          @for (g of s.top; track g.nombre) {
+            <div class="alert-card">
+              <div>
+                <div class="text-sm bold">{{ g.nombre }}</div>
+                <div class="text-xs muted">RUT: {{ g.rut || '—' }}</div>
+              </div>
+              <div>
+                <div class="bold accent">{{ g.n }} adjudicación(es)</div>
+                <div class="text-xs muted">{{ g.monto | millones: '$0M' }} total</div>
+              </div>
+            </div>
+          }
+        }
+        <div class="sec-title mt-2">🟢 Detalle de adjudicaciones</div>
+        @for (a of r; track a.codigo) {
+          <div class="partic-card">
+            <div class="row-between">
+              <div class="text-sm bold">{{ a.titulo || '—' }}</div>
+              <span class="text-xs muted">{{ a.codigo }}</span>
+            </div>
+            <div class="text-xs muted">{{ a.organismo || '—' }} · {{ a.fecha || '—' }}</div>
+            @if (a.ganador) {
+              <div class="row mt-1">
+                <span class="tag tag-ok">✓ {{ a.ganador }}</span>
+                <span class="text-sm bold">{{ a.monto | millones: '$0M' }}</span>
+                @if (a.oferentes > 0) {
+                  <span class="text-xs muted">{{ a.oferentes }} oferente(s)</span>
+                }
+              </div>
+              @if (a.items.length) {
+                <div class="text-xs muted mt-1">
+                  Ítems:
+                  @for (it of a.items.slice(0, 3); track $index) {
+                    {{ it.descripcion }}
+                    @if (it.precioUnitario > 0) {
+                      ({{ it.precioUnitario | clp }})
+                    }
+                    ·
+                  }
+                  @if (a.items.length > 3) {
+                    +{{ a.items.length - 3 }} más
+                  }
+                </div>
+              }
+            } @else {
+              <div class="text-xs faint">Sin datos de adjudicación OCDS</div>
+            }
+          </div>
+        }
+        <button
+          type="button"
+          class="btn btn-primary mt-1"
+          [disabled]="ia.cargando()"
+          (click)="analizar()"
+        >
+          🔵 Analizar mercado con IA ↗
+        </button>
+        <app-ai-result
+          [cargando]="ia.cargando()"
+          [error]="ia.error()"
+          [texto]="ia.texto()"
+          titulo="Análisis de mercado IA"
+        />
+      }
+    }
+  }
+  @case ('competidores') {
+    @for (g of store.competidores(); track g.nombre) {
+      <div class="partic-card">
+        <div class="row-between">
+          <div class="bold">{{ g.nombre }}</div>
+          <span class="tag">{{ g.adjudicaciones }} adj.</span>
+        </div>
+        <div class="text-xs muted">
+          RUT: {{ g.rut || '—' }} · {{ g.monto | millones: '$0M' }} total ·
+          {{ g.organismos }} organismo(s)
+        </div>
+        <div class="text-xs faint">Últimas: {{ g.ultimas.join(' · ') }}</div>
+      </div>
+    } @empty {
+      <p class="text-sm faint">Busca adjudicaciones primero.</p>
+    }
+  }
+  @case ('precios') {
+    @if (store.precios().length) {
+      <div class="sec-title">🟢 Precios reales pagados · datos OCDS</div>
+    }
+    @for (p of store.precios(); track p.descripcion) {
+      <div class="partic-card">
+        <div class="text-sm bold">{{ p.descripcion.slice(0, 80) }}</div>
+        <div class="row text-xs">
+          <span
+            >Mín: <b>{{ p.minimo | clp }}</b></span
+          >
+          <span
+            >Prom: <b class="accent">{{ p.promedio | clp }}</b></span
+          >
+          <span
+            >Máx: <b>{{ p.maximo | clp }}</b></span
+          >
+          <span class="muted">{{ p.registros }} registro(s) · {{ p.unidad || '—' }}</span>
+        </div>
+      </div>
+    } @empty {
+      <p class="text-sm faint">Busca adjudicaciones primero.</p>
+    }
+  }
+}

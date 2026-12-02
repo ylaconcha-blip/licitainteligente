@@ -1,0 +1,37 @@
+<h3>Analizar bases PDF</h3>
+<p class="text-sm muted mb-2">
+  Extrae el texto en tu navegador y lo analiza con IA (gasta tokens de Anthropic).
+</p>
+<label
+  class="pdf-drop"
+  [class.over]="arrastrando()"
+  (dragover)="$event.preventDefault(); arrastrando.set(true)"
+  (dragleave)="arrastrando.set(false)"
+  (drop)="alSoltar($event)"
+>
+  <span class="muted">Clic o arrastra el PDF aquí</span><br />
+  <span class="text-xs faint">PDF · máx. 10 MB</span>
+  <input
+    type="file"
+    accept=".pdf,application/pdf"
+    class="visually-hidden"
+    (change)="alElegir($event)"
+  />
+</label>
+
+@if (extrayendo()) {
+  <app-loading mensaje="Extrayendo texto del PDF…" />
+}
+@if (error()) {
+  <div class="ai-box ai-red">{{ error() }}</div>
+}
+@if (archivo(); as a) {
+  <div class="text-sm bold mb-1">
+    {{ a.nombre }}
+    <span class="muted"
+      >({{ a.caracteres }} caracteres · ~{{ (a.caracteres / 4).toFixed(0) }} tokens)</span
+    >
+  </div>
+  <app-source-legend />
+}
+<app-ai-result [cargando]="ia.cargando()" [error]="ia.error()" [texto]="ia.texto()" tono="blue" />

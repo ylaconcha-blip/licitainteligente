@@ -1,0 +1,70 @@
+<div class="row-between mb-2">
+  <h3>Mis empresas</h3>
+  <button type="button" class="btn btn-primary btn-sm" (click)="edicion.set({ modo: 'nueva' })">
+    + Agregar empresa
+  </button>
+</div>
+
+@if (edicion(); as ed) {
+  <app-empresa-form
+    [empresa]="ed.modo === 'editar' ? ed.empresa : null"
+    [colorSugerido]="colorSugerido()"
+    (guardar)="guardar($event)"
+    (cancelar)="edicion.set(null)"
+  />
+}
+
+@for (e of store.empresas(); track e.id) {
+  @let activa = e.id === store.activa().id;
+  <article class="empresa-card with-strip" [class.active-empresa]="activa">
+    <div class="empresa-color-strip" [style.background]="e.color"></div>
+    <div class="row-between mb-1">
+      <div>
+        <div class="bold">
+          {{ e.nombre }}
+          @if (activa) {
+            <span class="text-xs accent">● activa</span>
+          }
+        </div>
+        <div class="text-xs muted">
+          RUT: {{ e.rut || '—' }} · {{ e.experienciaAnios }} años · Máx:
+          {{ e.montoMaximo | millones }}
+        </div>
+      </div>
+      <div class="row">
+        @if (!activa) {
+          <button type="button" class="btn btn-primary btn-sm" (click)="activar(e.id)">
+            Activar
+          </button>
+        }
+        <button
+          type="button"
+          class="btn btn-sm"
+          (click)="edicion.set({ modo: 'editar', empresa: e })"
+        >
+          Editar
+        </button>
+        @if (store.empresas().length > 1) {
+          <button
+            type="button"
+            class="btn btn-danger btn-sm"
+            [attr.aria-label]="'Eliminar ' + e.nombre"
+            (click)="eliminar(e)"
+          >
+            ✕
+          </button>
+        }
+      </div>
+    </div>
+    <p class="text-sm muted mb-1">{{ e.descripcion }}</p>
+    <div class="mb-1">
+      @for (id of e.subrubros; track id) {
+        @let s = subrubro(id);
+        <span class="subrubro-tag" [class]="s.tono">{{ s.label }}</span>
+      }
+    </div>
+    <div class="text-xs faint">
+      Keywords: {{ e.keywords.length > 90 ? e.keywords.slice(0, 90) + '…' : e.keywords }}
+    </div>
+  </article>
+}

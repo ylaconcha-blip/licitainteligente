@@ -1,0 +1,93 @@
+<form class="panel" [formGroup]="form" (ngSubmit)="enviar()">
+  <h3>{{ empresa() ? 'Editar empresa' : 'Nueva empresa' }}</h3>
+  <div class="g2">
+    <div class="fg">
+      <label for="e-nombre">Nombre empresa</label
+      ><input id="e-nombre" formControlName="nombre" placeholder="Nombre de la empresa" />
+    </div>
+    <div class="fg">
+      <label for="e-rut">RUT</label
+      ><input id="e-rut" formControlName="rut" placeholder="76.146.139-7" />
+    </div>
+  </div>
+  @if (form.controls.nombre.touched && form.controls.nombre.invalid) {
+    <p class="text-xs notice notice-error">Ingresa el nombre.</p>
+  }
+  <div class="fg">
+    <label for="e-desc">Descripción</label
+    ><textarea id="e-desc" rows="2" formControlName="descripcion"></textarea>
+  </div>
+  <div class="g3">
+    <div class="fg">
+      <label for="e-exp">Años de experiencia</label
+      ><input id="e-exp" type="number" formControlName="experienciaAnios" />
+    </div>
+    <div class="fg">
+      <label for="e-monto">Monto máximo CLP</label
+      ><input id="e-monto" type="number" formControlName="montoMaximo" />
+    </div>
+    <div class="fg">
+      <label for="e-rubro">Rubro</label>
+      <select id="e-rubro" formControlName="rubro">
+        @for (r of rubros; track r) {
+          <option [value]="r">{{ r }}</option>
+        }
+      </select>
+    </div>
+  </div>
+
+  <div class="fg">
+    <span class="sec-title">Subrubros</span>
+    <div role="group" aria-label="Subrubros">
+      @for (s of subrubros; track s.id) {
+        <button
+          type="button"
+          class="subrubro-tag"
+          [class]="s.tono"
+          [attr.aria-pressed]="seleccionados().has(s.id)"
+          [class.selected-tag]="seleccionados().has(s.id)"
+          (click)="alternarSubrubro(s.id)"
+        >
+          {{ s.label }}
+        </button>
+      }
+    </div>
+  </div>
+
+  <div class="fg">
+    <label for="e-kw">Keywords (separadas por coma)</label>
+    <textarea id="e-kw" rows="3" formControlName="keywords"></textarea>
+    <button
+      type="button"
+      class="btn btn-sm mt-1"
+      [disabled]="ia.cargando()"
+      (click)="generarKeywords()"
+    >
+      {{ ia.cargando() ? 'Generando…' : '✨ Generar keywords con IA' }}
+    </button>
+    @if (ia.error()) {
+      <p class="text-xs notice notice-error mt-1">{{ ia.error() }}</p>
+    }
+  </div>
+
+  <div class="fg">
+    <span class="sec-title">Color</span>
+    <div class="row" role="radiogroup" aria-label="Color">
+      @for (c of colores; track c) {
+        <label
+          class="color-option"
+          [style.background]="c"
+          [class.picked]="form.controls.color.value === c"
+        >
+          <input type="radio" class="visually-hidden" formControlName="color" [value]="c" />
+          <span class="visually-hidden">{{ c }}</span>
+        </label>
+      }
+    </div>
+  </div>
+
+  <div class="row">
+    <button type="submit" class="btn btn-primary">Guardar</button>
+    <button type="button" class="btn" (click)="cancelar.emit()">Cancelar</button>
+  </div>
+</form>
