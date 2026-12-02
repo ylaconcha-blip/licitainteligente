@@ -61,18 +61,6 @@ export interface Competidor {
   readonly organismos: number;
 }
 
-export interface PreciosReferencia {
-  readonly muestras: number;
-  readonly minimo: number;
-  readonly mediana: number;
-  readonly promedio: number;
-  readonly maximo: number;
-  readonly adjudicadoSobrePresupuesto: number | null;
-  readonly oferentesPromedio: number | null;
-  readonly dispersion: number | null;
-  readonly topProductos: readonly { nombre: string; veces: number }[];
-}
-
 export const REGIONES: Readonly<Record<number, string>> = {
   1: 'Tarapacá',
   2: 'Antofagasta',

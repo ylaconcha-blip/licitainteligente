@@ -10,7 +10,6 @@ import {
   Competidor,
   CompraAgil,
   CompraAgilDetalle,
-  PreciosReferencia,
 } from '../domain/compra-agil';
 import { EmpresasStore } from './empresas.store';
 
@@ -264,43 +263,6 @@ export class CompraAgilStore {
       grupos.set(k, g);
     }
     return [...grupos.values()].map((g) => g.c).sort((a, b) => b.adjudicaciones - a.adjudicaciones);
-  }
-
-  /** 🟡 Estadística de precios adjudicados sobre el historial guardado. */
-  precios(keyword: string): PreciosReferencia | null {
-    const datos = this.delKeyword(keyword).filter((a) => a.montoGanador > 0);
-    if (!datos.length) return null;
-    const m = datos.map((a) => a.montoGanador).sort((a, b) => a - b);
-    const promedio = (xs: number[]): number | null =>
-      xs.length ? xs.reduce((s, x) => s + x, 0) / xs.length : null;
-    const ratios = datos
-      .filter((a) => a.montoDisponible > 0)
-      .map((a) => a.montoGanador / a.montoDisponible);
-    const oferentes = datos.filter((a) => a.oferentes > 0).map((a) => a.oferentes);
-    const dispersiones = datos
-      .map((a) => a.cotizaciones.map((c) => c.monto).filter((x) => x > 0))
-      .filter((c) => c.length > 1)
-      .map((c) => Math.max(...c) / Math.min(...c));
-    const conteo = new Map<string, number>();
-    for (const a of datos)
-      for (const p of a.productos) {
-        const k = p.nombre.trim().toLowerCase();
-        if (k) conteo.set(k, (conteo.get(k) ?? 0) + 1);
-      }
-    return {
-      muestras: datos.length,
-      minimo: m[0]!,
-      mediana: m[Math.floor(m.length / 2)]!,
-      promedio: promedio(m)!,
-      maximo: m[m.length - 1]!,
-      adjudicadoSobrePresupuesto: promedio(ratios),
-      oferentesPromedio: promedio(oferentes),
-      dispersion: promedio(dispersiones),
-      topProductos: [...conteo.entries()]
-        .sort((a, b) => b[1] - a[1])
-        .slice(0, 12)
-        .map(([nombre, veces]) => ({ nombre, veces })),
-    };
   }
 
   exportarCsv(): string {

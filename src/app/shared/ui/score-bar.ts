@@ -14,7 +14,7 @@ export class ScoreBar {
   protected readonly colorFinal = computed(() => this.color() ?? colorScore(this.valor()));
 }
 
-export function colorScore(s: number): string {
+function colorScore(s: number): string {
   return s >= 70 ? '#639922' : s >= 50 ? '#BA7517' : '#E24B4A';
 }
 

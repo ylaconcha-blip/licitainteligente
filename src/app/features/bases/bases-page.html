@@ -29,9 +29,18 @@
   <div class="text-sm bold mb-1">
     {{ a.nombre }}
     <span class="muted"
-      >({{ a.caracteres }} caracteres · ~{{ (a.caracteres / 4).toFixed(0) }} tokens)</span
+      >· leídas {{ a.paginasLeidas }} de {{ a.paginasTotales }} páginas ({{
+        a.caracteres
+      }}
+      caracteres)</span
     >
   </div>
+  @if (a.recortado) {
+    <div class="notice notice-warn">
+      ⚠ El análisis cubre solo las páginas 1 a {{ a.paginasLeidas }}. Lo que esté después no fue
+      leído.
+    </div>
+  }
   <app-source-legend />
 }
 <app-ai-result [cargando]="ia.cargando()" [error]="ia.error()" [texto]="ia.texto()" tono="blue" />

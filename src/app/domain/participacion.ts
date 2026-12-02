@@ -11,9 +11,3 @@ export interface Participacion {
   readonly fecha: string;
   readonly empresaNombre: string;
 }
-
-export interface EntradaRadar {
-  readonly organismo: string;
-  readonly score: number;
-  readonly hora: string;
-}

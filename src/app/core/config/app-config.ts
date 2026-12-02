@@ -2,7 +2,6 @@ import { InjectionToken } from '@angular/core';
 
 export interface AppConfig {
   readonly mercadoPublicoUrl: string;
-  readonly ocdsUrl: string;
   readonly anthropicUrl: string;
   readonly anthropicModel: string;
   readonly compraAgilProxyDefault: string;
@@ -20,7 +19,6 @@ export interface AppConfig {
 
 export const DEFAULT_APP_CONFIG: AppConfig = {
   mercadoPublicoUrl: 'https://api.mercadopublico.cl/servicios/v1/Publico/licitaciones.json',
-  ocdsUrl: 'https://apis.mercadopublico.cl/OCDS/data/award',
   anthropicUrl: 'https://api.anthropic.com/v1/messages',
   anthropicModel: 'claude-haiku-4-5-20251001',
   compraAgilProxyDefault: 'https://compraagil-pro.netlify.app/.netlify/functions',

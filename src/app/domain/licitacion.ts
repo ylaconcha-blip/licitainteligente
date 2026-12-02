@@ -53,13 +53,7 @@ export interface ItemLicitacion {
 
 /** Licitación con la capa de análisis (🟡) calculada para una empresa. */
 export interface LicitacionAnalizada extends Licitacion {
+  /** Coincidencia con el perfil de la empresa (keywords, subrubros, monto). Sirve para ordenar, no predice adjudicación. */
   readonly score: number;
   readonly subrubro: string | null;
-  readonly riesgo: ResultadoRiesgo;
-  readonly tieneAlerta: boolean;
-}
-
-export interface ResultadoRiesgo {
-  readonly score: number;
-  readonly senales: readonly string[];
 }

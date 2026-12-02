@@ -10,17 +10,6 @@
   </div>
   <app-source-legend />
 
-  @if (l.riesgo.score > 20) {
-    <div
-      class="notice"
-      [style.background]="nivelRiesgo().fondo"
-      [style.color]="nivelRiesgo().color"
-    >
-      <b>🟡 Análisis riesgo ({{ l.riesgo.score }}/100 · {{ nivelRiesgo().etiqueta }}):</b>
-      {{ l.riesgo.senales.join(' · ') }}
-    </div>
-  }
-
   <div class="data-grid">
     <app-data-item
       etiqueta="Organismo"
@@ -134,11 +123,6 @@
           </tbody>
         </table>
       </div>
-      @if (concentracion()) {
-        <div class="notice notice-warn mt-1">
-          🟡 Análisis: todos los ítems adjudicados al mismo proveedor — señal de concentración.
-        </div>
-      }
     }
   } @else {
     <p class="text-xs faint mb-1">Detalle extendido no disponible para esta licitación.</p>
@@ -149,25 +133,7 @@
     </p>
   }
 
-  @if (prediccionVigente()) {
-    <app-ai-result
-      [cargando]="ia.cargando()"
-      [error]="ia.error()"
-      [texto]="ia.texto()"
-      titulo="Predicción IA — basada en datos reales + análisis"
-      tono="green"
-    />
-  }
-
   <div class="row mt-1">
-    <button
-      type="button"
-      class="btn btn-primary btn-sm"
-      [disabled]="ia.cargando() || (prediccionVigente() && !!ia.texto())"
-      (click)="predecir()"
-    >
-      🔵 Predicción IA
-    </button>
     <a class="btn btn-sm" routerLink="/participaciones" [queryParams]="{ codigo: l.codigo }"
       >Registrar participación ↗</a
     >

@@ -33,8 +33,6 @@ export class TopPage {
         clase: sr ? `${sr.tono}-chip` : '',
       };
     }),
-    { filtro: 'alertas', texto: 'Con alerta', clase: '' },
-    { filtro: 'riesgo', texto: 'Riesgo detectado', clase: '' },
   ]);
 
   protected cambiarModo(ev: Event): void {

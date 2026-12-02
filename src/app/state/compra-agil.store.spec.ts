@@ -53,14 +53,6 @@ describe('CompraAgilStore (análisis del historial)', () => {
     expect(c[0]).toMatchObject({ adjudicaciones: 2, montoTotal: 400, organismos: 2 });
   });
 
-  it('calcula precios de referencia por keyword', () => {
-    const p = store.precios('epp')!;
-    expect(p).toMatchObject({ muestras: 3, minimo: 100, mediana: 200, maximo: 300, promedio: 200 });
-    expect(p.adjudicadoSobrePresupuesto).toBeCloseTo(0.5);
-    expect(p.dispersion).toBeCloseTo(1.5);
-    expect(p.topProductos[0]).toEqual({ nombre: 'guantes', veces: 3 });
-  });
-
   it('exporta CSV con encabezado y comillas', () => {
     const csv = store.exportarCsv().split('\n');
     expect(csv[0]).toContain('codigo,nombre');

@@ -2,17 +2,15 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { APP_CONFIG } from '../core/config/app-config';
 import { QuotaExceededError, mensajeDeError, pausa } from '../core/http/errors';
 import { MercadoPublicoApi, TicketMissingError } from '../data-access/mercado-publico.api';
-import { AnalizadorRiesgo } from '../domain/analizador-riesgo';
 import { CalculadorCompatibilidad } from '../domain/calculador-compatibilidad';
 import { Licitacion, LicitacionAnalizada } from '../domain/licitacion';
 import { MapeadorLicitacion } from '../domain/mapeador-licitacion';
 import { PoliticaVigencia } from '../domain/politica-vigencia';
-import { AlertasStore } from './alertas.store';
 import { crearDemoLicitaciones } from './demo-licitaciones';
 import { EmpresasStore } from './empresas.store';
 
 export type EstadoBarrido = 'inicial' | 'barriendo' | 'en-vivo' | 'demo';
-export type FiltroLista = 'todos' | 'alertas' | 'riesgo' | `subrubro:${string}`;
+export type FiltroLista = 'todos' | `subrubro:${string}`;
 export type ModoLista = 'top' | 'todas';
 
 export interface ResumenBarrido {
@@ -32,10 +30,8 @@ export class LicitacionesStore {
   private readonly api = inject(MercadoPublicoApi);
   private readonly mapeador = inject(MapeadorLicitacion);
   private readonly vigencia = inject(PoliticaVigencia);
-  private readonly riesgo = inject(AnalizadorRiesgo);
   private readonly compatibilidad = inject(CalculadorCompatibilidad);
   private readonly empresas = inject(EmpresasStore);
-  private readonly alertas = inject(AlertasStore);
 
   private readonly _licitaciones = signal<readonly Licitacion[]>([]);
   private readonly _estado = signal<EstadoBarrido>('inicial');
@@ -55,34 +51,22 @@ export class LicitacionesStore {
   readonly filtro = signal<FiltroLista>('todos');
   readonly modo = signal<ModoLista>('top');
 
-  /** 🟡 Licitaciones con puntaje, riesgo y alertas para la empresa activa, de mayor a menor puntaje. */
+  /** 🟡 Licitaciones con coincidencia de perfil para la empresa activa, de mayor a menor. */
   readonly analizadas = computed<readonly LicitacionAnalizada[]>(() => {
     const empresa = this.empresas.activa();
-    const alertas = this.alertas.delaEmpresa();
     return this._licitaciones()
-      .map((l): LicitacionAnalizada => {
-        const score = this.compatibilidad.licitacion(l, empresa);
-        return {
-          ...l,
-          score,
-          subrubro: this.compatibilidad.subrubro(l, empresa),
-          riesgo: this.riesgo.analizar({
-            ...l,
-            rutsAdjudicados: l.detalle?.items.map((i) => i.rutProveedor).filter(Boolean) ?? [],
-          }),
-          tieneAlerta: this.alertas.coincide(l.nombre, score, l.montoEstimado, alertas),
-        };
-      })
+      .map((l): LicitacionAnalizada => ({
+        ...l,
+        score: this.compatibilidad.licitacion(l, empresa),
+        subrubro: this.compatibilidad.subrubro(l, empresa),
+      }))
       .sort((a, b) => b.score - a.score);
   });
 
   readonly filtradas = computed(() => {
     const f = this.filtro();
     const lista = this.analizadas();
-    if (f === 'alertas') return lista.filter((l) => l.tieneAlerta);
-    if (f === 'riesgo') return lista.filter((l) => l.riesgo.score > 20);
-    if (f.startsWith('subrubro:')) return lista.filter((l) => l.subrubro === f.slice(9));
-    return lista;
+    return f.startsWith('subrubro:') ? lista.filter((l) => l.subrubro === f.slice(9)) : lista;
   });
 
   /** Publicadas hace `diasRecientes` días o más (o antes de la ventana), aún abiertas. */
@@ -117,7 +101,6 @@ export class LicitacionesStore {
       total: lista.length,
       relevantes: lista.filter((l) => l.score >= 55).length,
       mejorScore: lista[0]?.score ?? 0,
-      conReclamos: lista.filter((l) => l.reclamos > 0).length,
     };
   });
 

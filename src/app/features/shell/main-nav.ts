@@ -28,12 +28,8 @@ export class MainNav {
   protected readonly pestanas: readonly Pestana[] = [
     { ruta: '/top', texto: 'Top Licitaciones' },
     { ruta: '/empresas', texto: 'Mis empresas' },
-    { ruta: '/riesgo', texto: 'Radar de Riesgo' },
     { ruta: '/participaciones', texto: 'Participaciones' },
-    { ruta: '/alertas', texto: 'Alertas' },
-    { ruta: '/mapa', texto: 'Mapa organismos' },
     { ruta: '/bases', texto: 'Bases PDF' },
-    { ruta: '/historica', texto: 'Inteligencia histórica' },
     { ruta: '/compra-agil', texto: 'Compra Ágil' },
   ];
 }

@@ -5,14 +5,14 @@ import { listarKeywords } from '../../domain/empresa';
 import { CompraAgilStore } from '../../state/compra-agil.store';
 import { EmpresasStore } from '../../state/empresas.store';
 import { CompraAgilActivas } from './compra-agil-activas';
-import { CompraAgilAnalisis } from './compra-agil-analisis';
+import { CompraAgilCompetidores } from './compra-agil-competidores';
 import { CompraAgilHistorial } from './compra-agil-historial';
 
-type Pestana = 'activas' | 'historial' | 'analisis';
+type Pestana = 'activas' | 'historial' | 'competidores';
 
 @Component({
   selector: 'app-compra-agil-page',
-  imports: [ReactiveFormsModule, CompraAgilActivas, CompraAgilHistorial, CompraAgilAnalisis],
+  imports: [ReactiveFormsModule, CompraAgilActivas, CompraAgilHistorial, CompraAgilCompetidores],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './compra-agil-page.html',
 })

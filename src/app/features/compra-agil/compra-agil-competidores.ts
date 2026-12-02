@@ -2,19 +2,18 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { ClpPipe } from '../../shared/pipes/clp.pipe';
 import { CompraAgilStore } from '../../state/compra-agil.store';
 
-/** 🟡 Competidores y precios calculados sobre el historial local. */
+/** 🟡 Ranking de ganadores calculado sobre las adjudicaciones guardadas. */
 @Component({
-  selector: 'app-compra-agil-analisis',
+  selector: 'app-compra-agil-competidores',
   imports: [ClpPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  templateUrl: './compra-agil-analisis.html',
+  templateUrl: './compra-agil-competidores.html',
 })
-export class CompraAgilAnalisis {
+export class CompraAgilCompetidores {
   protected readonly store = inject(CompraAgilStore);
   protected readonly keyword = signal('');
   protected readonly competidores = computed(() => this.store.competidores(this.keyword()));
   protected readonly maximo = computed(() => this.competidores()[0]?.adjudicaciones ?? 1);
-  protected readonly precios = computed(() => this.store.precios(this.keyword()));
   protected readonly muestras = computed(
     () => this.store.delKeyword(this.keyword()).filter((a) => a.ganador).length,
   );
@@ -24,7 +23,9 @@ export class CompraAgilAnalisis {
   }
 
   protected exportar(): void {
-    const blob = new Blob(['﻿' + this.store.exportarCsv()], { type: 'text/csv;charset=utf-8' });
+    const blob = new Blob(['﻿' + this.store.exportarCsv()], {
+      type: 'text/csv;charset=utf-8',
+    });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
@@ -34,7 +35,8 @@ export class CompraAgilAnalisis {
   }
 
   protected borrar(): void {
-    if (confirm('¿Borrar el historial de Compra Ágil guardado en este navegador?'))
+    if (confirm('¿Borrar el historial de Compra Ágil guardado en este navegador?')) {
       this.store.borrarHistorial();
+    }
   }
 }

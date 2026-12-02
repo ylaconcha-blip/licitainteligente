@@ -1,7 +1,16 @@
 import { Injectable } from '@angular/core';
 import { ItemLicitacion, Licitacion } from './licitacion';
 import { MpItemRaw, MpLicitacionRaw } from './mp-raw';
-import { MODALIDAD_PAGO } from './riesgo';
+
+const MODALIDAD_PAGO: Readonly<Record<string, string>> = {
+  '1': '30 días',
+  '2': '30-60-90 días',
+  '3': 'Al día',
+  '4': 'Anual',
+  '6': 'Contra entrega',
+  '7': 'Mensual',
+  '10': '60 días',
+};
 
 function num(v: number | string | null | undefined): number {
   const n = typeof v === 'number' ? v : parseFloat(v ?? '');

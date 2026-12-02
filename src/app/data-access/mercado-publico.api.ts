@@ -39,11 +39,6 @@ export class MercadoPublicoApi {
     return this.listado({ estado: 'activas' });
   }
 
-  /** Licitaciones adjudicadas en una fecha (para el historial). */
-  adjudicadasPorFecha(fecha: Date): Promise<readonly MpLicitacionRaw[]> {
-    return this.listado({ fecha: this.formatoFecha(fecha), estado: 'adjudicada' });
-  }
-
   /** Detalle por código, con caché local para no gastar cuota. */
   async detalle(codigo: string): Promise<MpLicitacionRaw | null> {
     const cache = this.storage.read<Record<string, EntradaCache>>(StorageKeys.cacheDetalle, {});

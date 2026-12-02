@@ -96,18 +96,4 @@
       </tbody>
     </table>
   </div>
-  <button
-    type="button"
-    class="btn btn-primary btn-sm mt-1"
-    [disabled]="ia.cargando()"
-    (click)="analizar()"
-  >
-    🔵 Analizar mercado con IA
-  </button>
-  <app-ai-result
-    [cargando]="ia.cargando()"
-    [error]="ia.error()"
-    [texto]="ia.texto()"
-    titulo="Predicción IA"
-  />
 }

@@ -70,11 +70,11 @@
     type="button"
     role="tab"
     class="inner-tab"
-    [class.active]="pestana() === 'analisis'"
-    [attr.aria-selected]="pestana() === 'analisis'"
-    (click)="pestana.set('analisis')"
+    [class.active]="pestana() === 'competidores'"
+    [attr.aria-selected]="pestana() === 'competidores'"
+    (click)="pestana.set('competidores')"
   >
-    Competidores y precios
+    Competidores
   </button>
 </div>
 
@@ -85,7 +85,7 @@
   @case ('historial') {
     <app-compra-agil-historial [keyword]="keywordElegida()" />
   }
-  @case ('analisis') {
-    <app-compra-agil-analisis />
+  @case ('competidores') {
+    <app-compra-agil-competidores />
   }
 }

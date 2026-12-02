@@ -30,7 +30,13 @@ export class BasesPage {
   protected readonly arrastrando = signal(false);
   protected readonly extrayendo = signal(false);
   protected readonly error = signal('');
-  protected readonly archivo = signal<{ nombre: string; caracteres: number } | null>(null);
+  protected readonly archivo = signal<{
+    nombre: string;
+    caracteres: number;
+    paginasLeidas: number;
+    paginasTotales: number;
+    recortado: boolean;
+  } | null>(null);
 
   protected alSoltar(ev: DragEvent): void {
     ev.preventDefault();
@@ -54,16 +60,22 @@ export class BasesPage {
     }
     this.extrayendo.set(true);
     try {
-      const texto = await this.extractor.extraer(f);
-      if (texto.length < 50)
+      const pdf = await this.extractor.extraer(f);
+      if (pdf.texto.length < 50) {
         throw new Error('No se pudo extraer texto. El PDF puede ser una imagen escaneada.');
-      this.archivo.set({ nombre: f.name, caracteres: texto.length });
+      }
+      this.archivo.set({
+        nombre: f.name,
+        caracteres: pdf.texto.length,
+        paginasLeidas: pdf.paginasLeidas,
+        paginasTotales: pdf.paginasTotales,
+        recortado: pdf.recortado,
+      });
       this.extrayendo.set(false);
-      await this.ia.ejecutar(Prompts.bases(this.empresas.activa(), texto), 450);
+      const cobertura = `páginas 1 a ${pdf.paginasLeidas} de ${pdf.paginasTotales}`;
+      await this.ia.ejecutar(Prompts.bases(this.empresas.activa(), pdf.texto, cobertura), 600);
     } catch (e) {
-      this.error.set(
-        `${mensajeDeError(e)} Si el PDF es escaneado, copia el texto en Radar de Riesgo → Por licitación.`,
-      );
+      this.error.set(`${mensajeDeError(e)}`);
     } finally {
       this.extrayendo.set(false);
     }

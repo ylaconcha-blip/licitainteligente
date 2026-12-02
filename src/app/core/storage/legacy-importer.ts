@@ -1,10 +1,8 @@
 import { Injectable, inject } from '@angular/core';
-import { AdjudicacionOcds } from '../../domain/adjudicacion-ocds';
-import { Alerta } from '../../domain/alerta';
 import { AdjudicacionCompraAgil, Cotizacion } from '../../domain/compra-agil';
 import { Empresa } from '../../domain/empresa';
-import { EntradaRadar, Participacion, ResultadoParticipacion } from '../../domain/participacion';
-import { LegacyKeys, StorageKeys } from './storage-keys';
+import { Participacion, ResultadoParticipacion } from '../../domain/participacion';
+import { LegacyKey, LegacyKeys, StorageKey, StorageKeys } from './storage-keys';
 import { StorageService } from './storage.service';
 
 /* Formas guardadas por la v10. */
@@ -20,14 +18,6 @@ interface EmpresaV10 {
   keywords?: string;
   color?: string;
 }
-interface AlertaV10 {
-  id: number;
-  kw: string;
-  score?: number;
-  mmin?: number;
-  mmax?: number;
-  empresa?: string;
-}
 interface ParticipacionV10 {
   codigo?: string;
   nombre?: string;
@@ -38,11 +28,6 @@ interface ParticipacionV10 {
   notas?: string;
   fecha?: string;
   empresa?: string;
-}
-interface RadarV10 {
-  org: string;
-  score: number;
-  ts?: string;
 }
 interface CaV10 {
   codigo: string;
@@ -59,18 +44,6 @@ interface CaV10 {
   fecha?: string;
   productos?: { nombre?: string; cantidad?: number; unidad?: string }[];
   cotizaciones?: { razon?: string; rut?: string; monto?: number; ganador?: boolean }[];
-}
-interface OcdsV10 {
-  codigo: string;
-  titulo?: string;
-  nombre?: string;
-  organismo?: string;
-  ganador?: string;
-  rutGanador?: string;
-  monto?: number;
-  fecha?: string;
-  nOferentes?: number;
-  items?: { descripcion?: string; cantidad?: number; precio?: number; unidad?: string }[];
 }
 
 /**
@@ -90,54 +63,31 @@ export class LegacyImporter {
     this.copiarTexto(LegacyKeys.empresaActiva, StorageKeys.empresaActiva);
 
     const empresas = this.storage.read<EmpresaV10[] | null>(LegacyKeys.empresas, null);
-    if (empresas?.length)
+    if (empresas?.length) {
       this.storage.write(
         StorageKeys.empresas,
         empresas.map((e) => this.empresa(e)),
       );
-
-    const alertas = this.storage.read<AlertaV10[]>(LegacyKeys.alertas, []);
-    if (alertas.length)
-      this.storage.write(
-        StorageKeys.alertas,
-        alertas.map((a) => this.alerta(a)),
-      );
-
+    }
     const parts = this.storage.read<ParticipacionV10[]>(LegacyKeys.participaciones, []);
-    if (parts.length)
+    if (parts.length) {
       this.storage.write(
         StorageKeys.participaciones,
         parts.map((p) => this.participacion(p)),
       );
-
-    const radar = this.storage.read<RadarV10[]>(LegacyKeys.radar, []);
-    if (radar.length)
-      this.storage.write(
-        StorageKeys.radar,
-        radar.map((r): EntradaRadar => ({ organismo: r.org, score: r.score, hora: r.ts ?? '' })),
-      );
-
+    }
     const ca = this.storage.read<CaV10[]>(LegacyKeys.historialCompraAgil, []);
-    if (ca.length)
+    if (ca.length) {
       this.storage.write(
         StorageKeys.historialCompraAgil,
         ca.map((a) => this.compraAgil(a)),
       );
-
-    const ocds = this.storage.read<OcdsV10[]>(LegacyKeys.historialOcds, []);
-    if (ocds.length)
-      this.storage.write(
-        StorageKeys.historialOcds,
-        ocds.map((o) => this.ocds(o)),
-      );
+    }
 
     this.storage.write(StorageKeys.importacionLegada, true);
   }
 
-  private copiarTexto(
-    origen: (typeof LegacyKeys)[keyof typeof LegacyKeys],
-    destino: (typeof StorageKeys)[keyof typeof StorageKeys],
-  ): void {
+  private copiarTexto(origen: LegacyKey, destino: StorageKey): void {
     const valor = this.storage.readText(origen);
     if (valor && !this.storage.readText(destino)) this.storage.writeText(destino, valor);
   }
@@ -154,17 +104,6 @@ export class LegacyImporter {
       subrubros: e.subrubros ?? [],
       keywords: e.keywords ?? '',
       color: e.color ?? '#185FA5',
-    };
-  }
-
-  private alerta(a: AlertaV10): Alerta {
-    return {
-      id: a.id,
-      keyword: a.kw,
-      scoreMinimo: a.score ?? 50,
-      montoMinimo: a.mmin ?? 0,
-      montoMaximo: a.mmax ?? 999_999_999,
-      empresaId: a.empresa ?? null,
     };
   }
 
@@ -185,7 +124,7 @@ export class LegacyImporter {
   }
 
   private compraAgil(a: CaV10): AdjudicacionCompraAgil {
-    const cot: Cotizacion[] = (a.cotizaciones ?? []).map((c) => ({
+    const cotizaciones: Cotizacion[] = (a.cotizaciones ?? []).map((c) => ({
       razonSocial: c.razon ?? '',
       rut: c.rut ?? '',
       esEmt: false,
@@ -210,26 +149,7 @@ export class LegacyImporter {
         cantidad: p.cantidad ?? null,
         unidad: p.unidad ?? '',
       })),
-      cotizaciones: cot,
-    };
-  }
-
-  private ocds(o: OcdsV10): AdjudicacionOcds {
-    return {
-      codigo: o.codigo,
-      titulo: o.titulo || o.nombre || '',
-      organismo: o.organismo ?? '',
-      ganador: o.ganador ?? '',
-      rutGanador: o.rutGanador ?? '',
-      monto: o.monto ?? 0,
-      fecha: o.fecha ?? '',
-      oferentes: o.nOferentes ?? 0,
-      items: (o.items ?? []).map((i) => ({
-        descripcion: i.descripcion ?? '',
-        cantidad: i.cantidad ?? 0,
-        precioUnitario: i.precio ?? 0,
-        unidad: i.unidad ?? '',
-      })),
+      cotizaciones,
     };
   }
 }

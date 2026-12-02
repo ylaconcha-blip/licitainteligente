@@ -5,16 +5,12 @@ import { LegacyKeys, StorageKeys } from './storage-keys';
 describe('LegacyImporter', () => {
   beforeEach(() => localStorage.clear());
 
-  it('importa empresas y alertas de la v10 una sola vez y corrige OUTRO SpA', () => {
+  it('importa empresas y ticket de la v10 una sola vez y corrige OUTRO SpA', () => {
     localStorage.setItem(
       LegacyKeys.empresas,
       JSON.stringify([
         { id: 'outro', nombre: 'OUTRO SpA', exp: 7, montoMax: 1, keywords: 'video' },
       ]),
-    );
-    localStorage.setItem(
-      LegacyKeys.alertas,
-      JSON.stringify([{ id: 1, kw: 'EPP', score: 40, empresa: 'outro' }]),
     );
     localStorage.setItem(LegacyKeys.ticketMp, 'TICKET');
 
@@ -25,11 +21,6 @@ describe('LegacyImporter', () => {
       nombre: 'OUTRO S.A.C.',
       experienciaAnios: 7,
       keywords: 'video',
-    });
-    expect(JSON.parse(localStorage.getItem(StorageKeys.alertas)!)[0]).toMatchObject({
-      keyword: 'EPP',
-      scoreMinimo: 40,
-      empresaId: 'outro',
     });
     expect(localStorage.getItem(StorageKeys.ticketMp)).toBe('TICKET');
     // No toca las claves antiguas
