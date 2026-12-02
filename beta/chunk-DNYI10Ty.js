@@ -1,1 +1,0 @@
-import{St as dE}from"./main-KKG5PRXU.js";var m=new Intl.NumberFormat(`es-CL`,{maximumFractionDigits:0});var n=class t{transform(r){return r&&r>0?`$${m.format(Math.round(r))}`:`—`}static ɵfac=function(i){return new(i||t)};static ɵpipe=dE({name:`clp`,type:t,pure:!0})};export{n as t};
