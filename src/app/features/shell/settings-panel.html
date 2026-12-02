@@ -4,7 +4,7 @@
     <button type="button" class="btn btn-sm" (click)="editandoTicket.set(true)">Cambiar</button>
   </div>
 } @else {
-  <form class="setup-bar setup-ticket" (ngSubmit)="guardarTicket()">
+  <form class="setup-bar setup-ticket" [formGroup]="formTicket" (ngSubmit)="guardarTicket()">
     <label for="ticket-mp"
       >Ticket Mercado Público (sin ticket la app usa datos de demostración)</label
     >
@@ -14,7 +14,7 @@
         class="input"
         type="password"
         autocomplete="off"
-        [formControl]="ticket"
+        formControlName="ticket"
         placeholder="XXXXXXXX-XXXX-…"
       />
       <button type="submit" class="btn btn-primary btn-sm">Guardar</button>
@@ -28,7 +28,7 @@
     <button type="button" class="btn btn-sm" (click)="editandoKey.set(true)">Cambiar</button>
   </div>
 } @else {
-  <form class="setup-bar setup-warn" (ngSubmit)="guardarKey()">
+  <form class="setup-bar setup-warn" [formGroup]="formKey" (ngSubmit)="guardarKey()">
     <label for="anthropic-key">API key de Anthropic (opcional: habilita las predicciones 🔵)</label>
     <div class="row">
       <input
@@ -36,7 +36,7 @@
         class="input"
         type="password"
         autocomplete="off"
-        [formControl]="key"
+        formControlName="key"
         placeholder="sk-ant-…"
       />
       <button type="submit" class="btn btn-primary btn-sm">Guardar</button>

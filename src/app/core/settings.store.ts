@@ -15,6 +15,14 @@ export class SettingsStore {
     this.storage.readText(StorageKeys.proxyCompraAgil) || this.config.compraAgilProxyDefault,
   );
 
+  /**
+   * URL del servidor local de historial. Vacía = mismo origen (la app servida por el propio servidor).
+   */
+  readonly servidorLocal = signal(
+    this.storage.readText(StorageKeys.servidorLocal) ||
+      (location.port === '3000' ? '' : this.config.servidorLocalDefault),
+  );
+
   readonly tieneTicket = computed(() => this.ticketMp().length > 0);
   readonly tieneAnthropic = computed(() => this.anthropicKey().length > 0);
   readonly ticketEnmascarado = computed(() => {
@@ -30,6 +38,12 @@ export class SettingsStore {
   setAnthropicKey(valor: string): void {
     this.anthropicKey.set(valor.trim());
     this.storage.writeText(StorageKeys.anthropicKey, valor.trim());
+  }
+
+  setServidorLocal(valor: string): void {
+    const url = valor.trim().replace(/\/+$/, '');
+    this.servidorLocal.set(url);
+    this.storage.writeText(StorageKeys.servidorLocal, url);
   }
 
   setProxyCompraAgil(valor: string): void {

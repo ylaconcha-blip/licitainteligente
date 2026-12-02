@@ -1,0 +1,107 @@
+<form class="panel" [formGroup]="form" (ngSubmit)="buscar()">
+  <h3>Ficha de proveedor por RUT</h3>
+  <div class="row">
+    <label class="visually-hidden" for="fp-rut">RUT</label>
+    <input id="fp-rut" class="input grow" formControlName="rut" placeholder="76.731.190-7" />
+    <button type="submit" class="btn btn-primary" [disabled]="form.invalid || cargando()">
+      Ver ↗
+    </button>
+    @for (e of empresas.empresas(); track e.id) {
+      @if (e.rut) {
+        <button type="button" class="btn btn-sm" (click)="usar(e.rut)">{{ e.nombre }}</button>
+      }
+    }
+  </div>
+</form>
+
+@if (cargando()) {
+  <app-loading mensaje="Consultando la base…" />
+}
+@if (error()) {
+  <div class="ai-box ai-red">{{ error() }}</div>
+}
+
+@if (ficha(); as f) {
+  @if (f.proveedor; as p) {
+    <div class="data-grid">
+      <div class="data-item">
+        <div class="di-label">Proveedor</div>
+        <div class="di-val">{{ p.nombre }}</div>
+      </div>
+      <div class="data-item">
+        <div class="di-label">Comuna</div>
+        <div class="di-val">{{ p.comuna ?? '—' }}</div>
+      </div>
+      <div class="data-item">
+        <div class="di-label">Órdenes</div>
+        <div class="di-val">{{ p.ordenes }}</div>
+      </div>
+      <div class="data-item">
+        <div class="di-label">Monto neto</div>
+        <div class="di-val green">{{ p.montoNeto | clp }}</div>
+      </div>
+      <div class="data-item">
+        <div class="di-label">Organismos</div>
+        <div class="di-val">{{ p.organismos }}</div>
+      </div>
+      <div class="data-item">
+        <div class="di-label">% Compra Ágil</div>
+        <div class="di-val">{{ p.porcentajeCompraAgil }}%</div>
+      </div>
+      <div class="data-item">
+        <div class="di-label">Calificación MP</div>
+        <div class="di-val">{{ p.calificacion ?? '—' }}</div>
+      </div>
+    </div>
+
+    <div class="g2">
+      <div>
+        <div class="sec-title">Por mes</div>
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Mes</th>
+              <th>Órdenes</th>
+              <th>Monto neto</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (m of f.porMes; track m.mes) {
+              <tr>
+                <td>{{ m.mes }}</td>
+                <td>{{ m.ordenes }}</td>
+                <td>{{ m.montoNeto | clp }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <div>
+        <div class="sec-title">Principales compradores</div>
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Organismo</th>
+              <th>Órdenes</th>
+              <th>Monto neto</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (o of f.organismos; track o.organismo) {
+              <tr>
+                <td>{{ o.organismo }}</td>
+                <td>{{ o.ordenes }}</td>
+                <td>{{ o.montoNeto | clp }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="sec-title mt-2">Últimas líneas vendidas</div>
+    <app-lineas-tabla [lineas]="f.ultimasLineas" [conProveedor]="false" />
+  } @else {
+    <p class="text-sm muted">Ese RUT no aparece como proveedor en los meses cargados.</p>
+  }
+}

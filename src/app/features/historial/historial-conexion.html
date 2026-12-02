@@ -1,0 +1,82 @@
+@switch (store.conexion()) {
+  @case ('verificando') {
+    <app-loading mensaje="Buscando el servidor local…" />
+  }
+  @case ('sin-servidor') {
+    <section class="panel">
+      <h3>El servidor local no responde</h3>
+      <p class="text-sm muted mb-1">
+        El historial de órdenes de compra vive en tu computador. Abre una terminal en la carpeta
+        <code>server</code> del proyecto y ejecuta <code>npm start</code>. Luego pulsa «Reintentar».
+      </p>
+      @if (store.error()) {
+        <div class="notice notice-error">{{ store.error() }}</div>
+      }
+      <form class="row" [formGroup]="form" (ngSubmit)="guardarUrl()">
+        <label class="text-xs muted" for="h-url">Servidor:</label>
+        <input
+          id="h-url"
+          class="input grow"
+          formControlName="url"
+          placeholder="http://localhost:3000"
+        />
+        <button type="submit" class="btn btn-primary btn-sm">Reintentar</button>
+      </form>
+    </section>
+  }
+  @case ('conectado') {
+    @let base = store.base();
+    @let ingesta = store.ingesta();
+    <section class="panel">
+      <div class="row-between">
+        <div>
+          <h3>Base de órdenes de compra 🟢</h3>
+          @if (base && base.meses.length) {
+            <p class="text-sm muted">
+              {{ base.meses.length }} meses ({{ base.meses[0] }} a
+              {{ base.meses[base.meses.length - 1] }}) ·
+              {{ base.lineas.toLocaleString('es-CL') }} líneas ·
+              {{ base.ordenes.toLocaleString('es-CL') }} órdenes ·
+              {{ base.proveedores.toLocaleString('es-CL') }} proveedores
+            </p>
+          } @else {
+            <p class="text-sm muted">La base está vacía.</p>
+          }
+        </div>
+        <span class="badge badge-live">Servidor local conectado</span>
+      </div>
+
+      @if (ingesta) {
+        @if (ingesta.enCurso; as c) {
+          <app-loading [mensaje]="'Cargando ' + c.mes + ': ' + c.paso + '…'" />
+        } @else if (store.pendientes().length) {
+          <div class="notice notice-info row-between">
+            <span>
+              Zips nuevos en la carpeta: <b>{{ store.pendientes().length }}</b> ({{
+                store.pendientes()[0]?.mes
+              }}
+              @if (store.pendientes().length > 1) {
+                a {{ store.pendientes()[store.pendientes().length - 1]?.mes }}
+              }
+              )
+            </span>
+            <button type="button" class="btn btn-primary btn-sm" (click)="store.cargarPendientes()">
+              Cargar a la base
+            </button>
+          </div>
+        } @else {
+          <p class="text-xs faint">
+            Para sumar meses, descarga los zips de órdenes de compra desde
+            <a href="https://datos-abiertos.chilecompra.cl/descargas" target="_blank" rel="noopener"
+              >Datos Abiertos ChileCompra</a
+            >
+            y déjalos en <code>{{ ingesta.carpetaZips }}</code>.
+          </p>
+        }
+      }
+      @if (store.error()) {
+        <div class="notice notice-error mt-1">{{ store.error() }}</div>
+      }
+    </section>
+  }
+}

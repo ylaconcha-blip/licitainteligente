@@ -24,6 +24,11 @@ export const routes: Routes = [
     loadComponent: () => import('./features/bases/bases-page').then((m) => m.BasesPage),
   },
   {
+    path: 'historial',
+    title: 'Historial de compras',
+    loadComponent: () => import('./features/historial/historial-page').then((m) => m.HistorialPage),
+  },
+  {
     path: 'compra-agil',
     title: 'Compra Ágil',
     loadComponent: () =>

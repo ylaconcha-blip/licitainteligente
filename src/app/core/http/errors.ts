@@ -11,9 +11,16 @@ export class QuotaExceededError extends Error {
 export function mensajeDeError(err: unknown): string {
   if (err instanceof HttpErrorResponse) {
     if (err.status === 0) return 'Sin conexión con el servidor (red o CORS).';
+    const cuerpo: unknown = err.error;
+    // Formato de error de NestJS: { message: string | string[] }
+    if (typeof cuerpo === 'object' && cuerpo !== null && 'message' in cuerpo) {
+      const m = (cuerpo as { message: unknown }).message;
+      const texto = Array.isArray(m) ? m.join(' · ') : String(m);
+      if (texto) return texto;
+    }
     const detalle =
-      typeof err.error === 'object' && err.error && 'error' in err.error
-        ? JSON.stringify((err.error as { error: unknown }).error).slice(0, 160)
+      typeof cuerpo === 'object' && cuerpo !== null && 'error' in cuerpo
+        ? JSON.stringify((cuerpo as { error: unknown }).error).slice(0, 160)
         : '';
     return `Error ${err.status} ${err.statusText}${detalle ? ': ' + detalle : ''}`;
   }

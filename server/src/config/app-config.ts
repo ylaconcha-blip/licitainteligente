@@ -1,0 +1,36 @@
+import { resolve } from 'node:path';
+
+/** Configuración del servidor local. Todo se puede cambiar con variables de entorno. */
+export interface AppConfig {
+  readonly puerto: number;
+  /** Solo escucha en este equipo: la base no queda expuesta a la red local. */
+  readonly host: string;
+  /** Carpeta donde se dejan los zips mensuales de Datos Abiertos. */
+  readonly carpetaZips: string;
+  /** Carpeta donde se guardan los Parquet. */
+  readonly carpetaParquet: string;
+  /** Build de la app web; si existe, el servidor la sirve en la raíz. */
+  readonly carpetaWeb: string;
+  readonly origenesPermitidos: readonly string[];
+  readonly memoriaDuckDb: string;
+}
+
+export const APP_CONFIG = Symbol('APP_CONFIG');
+
+export function cargarConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
+  const base = resolve(env['LI_DATOS'] ?? 'datos');
+  return {
+    puerto: Number(env['PORT'] ?? 3000),
+    host: env['LI_HOST'] ?? '127.0.0.1',
+    carpetaZips: resolve(env['LI_ZIPS'] ?? `${base}/zips`),
+    carpetaParquet: resolve(env['LI_PARQUET'] ?? `${base}/parquet`),
+    carpetaWeb: resolve(env['LI_WEB'] ?? '../dist/licita-beta/browser'),
+    origenesPermitidos: (
+      env['LI_ORIGENES'] ?? 'https://ylaconcha-blip.github.io,http://localhost:4200'
+    )
+      .split(',')
+      .map((o) => o.trim())
+      .filter(Boolean),
+    memoriaDuckDb: env['LI_MEMORIA'] ?? '2GB',
+  };
+}

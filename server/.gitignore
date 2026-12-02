@@ -1,0 +1,8 @@
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+.env
+
+# Datos locales (zips y Parquet): nunca al repositorio
+datos/

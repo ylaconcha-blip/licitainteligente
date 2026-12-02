@@ -31,5 +31,6 @@ export class MainNav {
     { ruta: '/participaciones', texto: 'Participaciones' },
     { ruta: '/bases', texto: 'Bases PDF' },
     { ruta: '/compra-agil', texto: 'Compra Ágil' },
+    { ruta: '/historial', texto: 'Historial de compras' },
   ];
 }

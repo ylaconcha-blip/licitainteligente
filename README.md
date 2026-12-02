@@ -14,6 +14,7 @@ npm run check      # formato + lint + tests + build (lo mismo que debe pasar ant
 ## Estructura
 
 ```
+server/         servidor local NestJS + DuckDB (historial de órdenes de compra)
 src/app/
   core/          configuración, almacenamiento, cliente IA, prompts, utilidades transversales
   domain/        modelos y reglas de negocio puras (puntaje, riesgo, vigencia, mapeo de la API)
@@ -24,6 +25,11 @@ src/app/
 ```
 
 Flujo de dependencias: `features → state → data-access/domain → core`. Nunca al revés.
+
+## Historial de compras (servidor local)
+
+La pestaña **Historial de compras** necesita el servidor de `server/` corriendo en tu computador.
+Instrucciones en [`server/README.md`](server/README.md).
 
 ## Datos
 

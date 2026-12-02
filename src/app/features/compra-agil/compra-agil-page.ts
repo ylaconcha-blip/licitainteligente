@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { SettingsStore } from '../../core/settings.store';
 import { listarKeywords } from '../../domain/empresa';
 import { CompraAgilStore } from '../../state/compra-agil.store';
@@ -24,8 +24,8 @@ export class CompraAgilPage {
   protected readonly pestana = signal<Pestana>('activas');
   protected readonly keywordElegida = signal('');
   protected readonly keywords = computed(() => listarKeywords(this.empresas.activa()));
-  protected readonly proxy = new FormControl(this.settings.proxyCompraAgil(), {
-    nonNullable: true,
+  protected readonly formProxy = new FormGroup({
+    proxy: new FormControl(this.settings.proxyCompraAgil(), { nonNullable: true }),
   });
 
   protected elegirKeyword(k: string): void {
@@ -34,7 +34,8 @@ export class CompraAgilPage {
   }
 
   protected guardarProxy(): void {
-    this.settings.setProxyCompraAgil(this.proxy.value);
-    this.proxy.setValue(this.settings.proxyCompraAgil());
+    const proxy = this.formProxy.controls.proxy;
+    this.settings.setProxyCompraAgil(proxy.value);
+    proxy.setValue(this.settings.proxyCompraAgil());
   }
 }

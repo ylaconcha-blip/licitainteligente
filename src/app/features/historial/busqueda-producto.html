@@ -1,0 +1,160 @@
+<form class="panel" [formGroup]="form" (ngSubmit)="buscar()">
+  <h3>Buscar un producto en las órdenes de compra</h3>
+  <p class="text-xs muted mb-1">
+    Los patrones aceptan expresiones regulares y no distinguen mayúsculas ni tildes. Ej.:
+    <code>cloro.{{ '{' }}0,30{{ '}' }}(liquido|hipoclorito)</code>, <code>20 ?(lt|litro)</code>.
+  </p>
+  <div class="g3">
+    <div class="fg">
+      <label for="bp-inc">Incluye *</label
+      ><input id="bp-inc" formControlName="incluye" placeholder="terciado.{0,40}18 ?mm" />
+    </div>
+    <div class="fg">
+      <label for="bp-req">También debe incluir</label
+      ><input id="bp-req" formControlName="requiere" placeholder="opcional" />
+    </div>
+    <div class="fg">
+      <label for="bp-exc">Excluye</label
+      ><input id="bp-exc" formControlName="excluye" placeholder="marino|fenol" />
+    </div>
+  </div>
+  <div class="g3">
+    <div class="fg">
+      <label for="bp-reg">Región contiene</label
+      ><input id="bp-reg" formControlName="region" placeholder="Arica" />
+    </div>
+    <div class="fg">
+      <label for="bp-org">Organismo (nombre o código)</label
+      ><input id="bp-org" formControlName="organismo" placeholder="Carabineros" />
+    </div>
+    <div class="fg">
+      <label for="bp-meses">Últimos meses</label>
+      <select id="bp-meses" formControlName="meses">
+        @for (m of [3, 6, 12, 24]; track m) {
+          <option [ngValue]="m">{{ m }}</option>
+        }
+      </select>
+    </div>
+  </div>
+  <div class="g2">
+    <div class="fg">
+      <label for="bp-pmin">Precio neto mínimo (filtra unidades raras)</label
+      ><input id="bp-pmin" type="number" formControlName="precioMin" />
+    </div>
+    <div class="fg">
+      <label for="bp-pmax">Precio neto máximo</label
+      ><input id="bp-pmax" type="number" formControlName="precioMax" />
+    </div>
+  </div>
+  <button type="submit" class="btn btn-primary" [disabled]="form.invalid || cargando()">
+    Buscar ↗
+  </button>
+</form>
+
+@if (cargando()) {
+  <app-loading mensaje="Consultando la base…" />
+}
+@if (error()) {
+  <div class="ai-box ai-red">{{ error() }}</div>
+}
+
+@if (resultado(); as r) {
+  @let e = r.estadistica;
+  <p class="text-xs muted mb-1">
+    🟢 {{ r.meses.length }} meses consultados ({{ r.meses[0] }} a {{ r.meses[r.meses.length - 1] }})
+    · {{ e.lineas }} líneas en {{ e.ordenes }} órdenes
+  </p>
+  @if (r.muestra === 'referencial') {
+    <div class="notice notice-warn">Menos de 3 órdenes: el resultado es solo referencial.</div>
+  }
+  @if (e.lineas) {
+    <div class="data-grid">
+      <div class="data-item">
+        <div class="di-label">Mediana precio neto</div>
+        <div class="di-val green">{{ e.mediana | clp }}</div>
+      </div>
+      <div class="data-item">
+        <div class="di-label">Rango típico (p25–p75)</div>
+        <div class="di-val">{{ e.p25 | clp }} – {{ e.p75 | clp }}</div>
+      </div>
+      <div class="data-item">
+        <div class="di-label">Mínimo</div>
+        <div class="di-val">{{ e.minimo | clp }}</div>
+      </div>
+      <div class="data-item">
+        <div class="di-label">Máximo</div>
+        <div class="di-val">{{ e.maximo | clp }}</div>
+      </div>
+    </div>
+    <p class="text-xs faint mb-2">
+      Revisa la muestra de líneas: si aparecen productos que no son el buscado, ajusta «Excluye» o
+      el rango de precio antes de usar estas cifras.
+    </p>
+
+    <div class="sec-title">Quién lo vende (por número de órdenes)</div>
+    <div class="table-wrap mb-2">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Proveedor</th>
+            <th>RUT</th>
+            <th>Comuna</th>
+            <th>Órdenes</th>
+            <th>Precio mediano</th>
+            <th>Monto neto</th>
+            <th>Organismos</th>
+            <th>% Compra Ágil</th>
+            <th>Calificación</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (p of r.proveedores; track p.rut) {
+            <tr>
+              <td class="bold">{{ p.nombre }}</td>
+              <td class="faint">{{ p.rut }}</td>
+              <td>{{ p.comuna ?? '—' }}</td>
+              <td>{{ p.ordenes }}</td>
+              <td>{{ p.precioMediano | clp }}</td>
+              <td>{{ p.montoNeto | clp }}</td>
+              <td>{{ p.organismos }}</td>
+              <td>{{ p.porcentajeCompraAgil }}%</td>
+              <td>
+                {{ p.calificacion ?? '—' }}
+                @if (p.evaluaciones) {
+                  <span class="faint"> ({{ p.evaluaciones }})</span>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="sec-title">Precio por región</div>
+    <div class="table-wrap mb-2">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Región</th>
+            <th>Líneas</th>
+            <th>Mediana</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (g of r.porRegion; track g.region) {
+            <tr>
+              <td>{{ g.region }}</td>
+              <td>{{ g.lineas }}</td>
+              <td>{{ g.mediana | clp }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="sec-title">Muestra de líneas (más recientes, máx. 200)</div>
+    <app-lineas-tabla [lineas]="r.lineas" />
+  } @else {
+    <p class="text-sm muted">Sin coincidencias. Prueba un patrón más amplio.</p>
+  }
+}

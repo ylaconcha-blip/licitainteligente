@@ -15,6 +15,8 @@ export interface AppConfig {
   readonly cacheDetalleHoras: number;
   readonly compraAgilPaginasBarrido: number;
   readonly compraAgilReutilizarMin: number;
+  /** Servidor local de historial cuando la app se abre desde otro origen (GitHub Pages, ng serve). */
+  readonly servidorLocalDefault: string;
 }
 
 export const DEFAULT_APP_CONFIG: AppConfig = {
@@ -30,6 +32,7 @@ export const DEFAULT_APP_CONFIG: AppConfig = {
   cacheDetalleHoras: 12,
   compraAgilPaginasBarrido: 6,
   compraAgilReutilizarMin: 15,
+  servidorLocalDefault: 'http://localhost:3000',
 };
 
 export const APP_CONFIG = new InjectionToken<AppConfig>('APP_CONFIG', {
