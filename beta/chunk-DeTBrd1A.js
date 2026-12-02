@@ -1,0 +1,1 @@
+import{St as dE}from"./main-KKG5PRXU.js";var t=class i{transform(e,n=`Sin monto`){return e&&e>0?`$${(e/1e6).toFixed(1)}M`:n}static ɵfac=function(n){return new(n||i)};static ɵpipe=dE({name:`millones`,type:i,pure:!0})};export{t};
