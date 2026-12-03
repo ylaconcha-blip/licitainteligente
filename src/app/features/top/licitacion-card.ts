@@ -27,8 +27,8 @@ export class LicitacionCard {
   });
   protected readonly publicada = computed(() => {
     const d = this.licitacion().diasPublicada;
-    if (d === 0) return 'Hoy';
-    return d === null ? `+${this.config.barridoDias}d` : `hace ${d}d`;
+    if (d === 0) return 'hoy';
+    return d === null ? `hace más de ${this.config.barridoDias} días` : `hace ${d}d`;
   });
   /** Borde rojo solo por datos reales del detalle: reclamos o convocatoria cerrada. */
   protected readonly marcada = computed(() => {

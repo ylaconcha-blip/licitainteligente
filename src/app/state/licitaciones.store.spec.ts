@@ -49,29 +49,50 @@ describe('LicitacionesStore', () => {
         { provide: MercadoPublicoApi, useValue: api },
         {
           provide: APP_CONFIG,
-          useValue: { ...DEFAULT_APP_CONFIG, barridoDias: 4, pausaEntreLlamadasMs: 0 },
+          useValue: {
+            ...DEFAULT_APP_CONFIG,
+            barridoDias: 4,
+            pausaEntreLlamadasMs: 0,
+            pausaDetalleMs: 0,
+          },
         },
       ],
     });
     store = TestBed.inject(LicitacionesStore);
   });
 
-  it('separa vigentes antiguas y recién publicadas, y descarta cerradas', async () => {
+  it('muestra un Top único de afines y descarta cerradas', async () => {
     api.porFechaRespuestas.set(0, [lic('R1', 'Video institucional'), lic('C1', 'Cerrada', 6)]);
-    api.porFechaRespuestas.set(3, [lic('A1', 'Producción audiovisual')]);
+    api.porFechaRespuestas.set(3, [lic('A1', 'PRODUCCION AUDIOVISUAL'), lic('N1', 'Pan y leche')]);
     api.activasRespuesta = [lic('OLD', 'Spot radial'), lic('R1', 'Video institucional')];
 
     await store.barrer();
 
     expect(store.estado()).toBe('en-vivo');
-    expect(store.resumen()).toMatchObject({ unicas: 4, antiguas: 1, vigentes: 3, descartadas: 1 });
-    expect(store.grupoRecientes().visibles.map((l) => l.codigo)).toEqual(['R1']);
+    expect(store.resumen()).toMatchObject({ unicas: 5, antiguas: 1, vigentes: 4, descartadas: 1 });
     expect(
       store
-        .grupoVigentes()
-        .visibles.map((l) => l.codigo)
+        .visibles()
+        .map((l) => l.codigo)
         .sort(),
-    ).toEqual(['A1', 'OLD']);
+    ).toEqual(['A1', 'OLD', 'R1']);
+    store.modo.set('todas');
+    expect(store.visibles().map((l) => l.codigo)).toContain('N1');
+  });
+
+  it('lee el detalle de las candidatas y puntúa por sus productos', async () => {
+    api.porFechaRespuestas.set(0, [lic('D1', 'Video sin más datos'), lic('N1', 'Pan y leche')]);
+    api.detalles.set('D1', {
+      Descripcion: 'Incluye fotografía y difusión',
+      Items: { Listado: [{ CodigoProducto: 82131600, NombreProducto: 'Fotografía' }] },
+    });
+
+    await store.barrer();
+
+    expect(api.llamadasDetalle).toBe(1);
+    expect(store.resumen()?.detallesLeidos).toBe(1);
+    const d1 = store.visibles().find((l) => l.codigo === 'D1');
+    expect(d1?.motivos.some((m) => m.startsWith('Descripción/productos'))).toBe(true);
   });
 
   it('sin ticket usa datos de demostración', async () => {
@@ -94,10 +115,11 @@ describe('LicitacionesStore', () => {
     expect(store.seleccionada()?.detalle).not.toBeNull();
   });
 
-  it('detiene la carga de detalles al agotar la cuota', async () => {
+  it('si se agota la cuota al leer detalles lo informa y conserva el barrido', async () => {
     api.porFechaRespuestas.set(0, [lic('CUOTA', 'Video'), lic('R2', 'Video 2')]);
     await store.barrer();
-    await store.cargarDetalles(5);
-    expect(store.avisoDetalle()).toContain('429');
+    expect(store.estado()).toBe('en-vivo');
+    expect(store.resumen()?.avisoDetalles).toContain('429');
+    expect(store.afines().length).toBe(2);
   });
 });

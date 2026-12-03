@@ -103,6 +103,8 @@ export class LegacyImporter {
       rubro: e.rubro ?? 'otro',
       subrubros: e.subrubros ?? [],
       keywords: e.keywords ?? '',
+      exclusiones: '',
+      codigosOnu: '',
       color: e.color ?? '#185FA5',
     };
   }

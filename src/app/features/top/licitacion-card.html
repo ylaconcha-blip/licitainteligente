@@ -11,8 +11,8 @@
     <span
       class="score-badge"
       [class]="claseScore()"
-      title="Coincidencia con el perfil de la empresa"
-      >{{ l.score }}%</span
+      title="Afinidad con el perfil de la empresa (0–100)"
+      >{{ l.score }}</span
     >
   </div>
   <div class="licit-meta">
@@ -24,9 +24,15 @@
     <span class="faint">ID: {{ l.codigo }}</span>
   </div>
   <div class="row">
-    <span class="tag" [class]="l.diasPublicada === 0 ? 'tag-ok' : 'tag-gray'">{{
-      publicada()
-    }}</span>
+    <span
+      class="tag"
+      [class]="l.diasPublicada === 0 ? 'tag-ok' : 'tag-gray'"
+      title="Publicación (según el listado por fecha)"
+      >Publicada {{ publicada() }}</span
+    >
+    @if (!l.detalle) {
+      <span class="tag tag-gray" title="Puntuada solo por el título">Sin detalle</span>
+    }
     @if (l.tipo) {
       <span class="tag tag-gray">{{ l.tipo }}</span>
     }
@@ -46,5 +52,12 @@
       <span class="tag tag-ok">Contraloría</span>
     }
   </div>
+  @if (l.excluidaPor) {
+    <div class="text-xs faint">Excluida por «{{ l.excluidaPor }}»</div>
+  } @else if (l.motivos.length) {
+    <div class="text-xs muted">{{ l.motivos.join(' · ') }}</div>
+  } @else {
+    <div class="text-xs faint">Nada del perfil calza</div>
+  }
   <app-score-bar [valor]="l.score" />
 </button>

@@ -93,7 +93,10 @@ export class MapeadorLicitacion {
   private item(it: MpItemRaw): ItemLicitacion {
     return {
       correlativo: it.Correlativo ?? null,
+      codigoProducto: it.CodigoProducto === undefined ? '' : String(it.CodigoProducto),
+      categoria: it.Categoria ?? '',
       producto: it.NombreProducto || it.Descripcion || '',
+      especificacion: it.NombreProducto && it.Descripcion ? it.Descripcion : '',
       cantidad: it.Cantidad ?? null,
       unidad: it.UnidadMedida ?? '',
       proveedorAdjudicado: it.Adjudicacion?.NombreProveedor ?? '',

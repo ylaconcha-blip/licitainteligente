@@ -1,3 +1,5 @@
+import { Termino } from './texto';
+
 export interface Empresa {
   readonly id: string;
   readonly nombre: string;
@@ -7,8 +9,12 @@ export interface Empresa {
   readonly montoMaximo: number;
   readonly rubro: string;
   readonly subrubros: readonly string[];
-  /** Separadas por coma o salto de línea. */
+  /** Separadas por coma o salto de línea. Sin importar tildes, mayúsculas ni plural. */
   readonly keywords: string;
+  /** Términos que sacan una licitación del Top aunque calce con las keywords. */
+  readonly exclusiones: string;
+  /** Prefijos de códigos de producto ONU (UNSPSC) que vende la empresa, separados por coma. */
+  readonly codigosOnu: string;
   readonly color: string;
 }
 
@@ -31,12 +37,38 @@ export const RUBROS = [
   'otro',
 ] as const;
 
-/** Convierte el texto de keywords en una lista normalizada (minúsculas, sin vacíos). */
+/** Keywords tal como las escribió el usuario (para mostrar o buscar en APIs). */
 export function listarKeywords(empresa: Pick<Empresa, 'keywords'> | null | undefined): string[] {
-  return (empresa?.keywords ?? '')
-    .split(/[\n,]/)
-    .map((k) => k.trim().toLowerCase())
-    .filter(Boolean);
+  return Termino.lista(empresa?.keywords).map((t) => t.original);
+}
+
+/** Prefijos ONU válidos (solo dígitos). */
+export function listarCodigosOnu(empresa: Pick<Empresa, 'codigosOnu'>): string[] {
+  return [
+    ...new Set(
+      empresa.codigosOnu
+        .split(/[\s,;]+/)
+        .map((c) => c.replace(/\D/g, ''))
+        .filter(Boolean),
+    ),
+  ];
+}
+
+/** Completa campos agregados en versiones posteriores (empresas guardadas antes). */
+export function completarEmpresa(e: Partial<Empresa> & Pick<Empresa, 'id' | 'nombre'>): Empresa {
+  return {
+    rut: '',
+    descripcion: '',
+    experienciaAnios: 0,
+    montoMaximo: 0,
+    rubro: 'otro',
+    subrubros: [],
+    keywords: '',
+    exclusiones: '',
+    codigosOnu: '',
+    color: EMPRESA_COLORES[0],
+    ...e,
+  };
 }
 
 export const EMPRESAS_INICIALES: readonly Empresa[] = [
@@ -51,6 +83,8 @@ export const EMPRESAS_INICIALES: readonly Empresa[] = [
     subrubros: ['audiovisual', 'eventos', 'capacitacion', 'agri', 'salud'],
     keywords:
       'video institucional,producción audiovisual,eventos culturales,difusión,spot,fotografía,capacitación,SAG,MINSAL,producción contenidos,comunicación,radio,televisión,registro,concierto,recital',
+    exclusiones: '',
+    codigosOnu: '',
     descripcion:
       'Productora audiovisual y de eventos. También trabaja con SAG (agrícola) y sector salud.',
   },
@@ -65,6 +99,8 @@ export const EMPRESAS_INICIALES: readonly Empresa[] = [
     subrubros: ['insumos', 'equipamiento', 'ferreteria'],
     keywords:
       'insumos industriales,equipamiento industrial,materiales,herramientas,suministros,repuestos,implementos,ferretería,EPP,protección personal',
+    exclusiones: '',
+    codigosOnu: '',
     descripcion: 'Venta de insumos industriales, equipamiento y suministros.',
   },
 ];

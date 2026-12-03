@@ -10,6 +10,9 @@ export interface MpCompradorRaw {
 
 export interface MpItemRaw {
   readonly Correlativo?: number;
+  readonly CodigoProducto?: number | string;
+  readonly CodigoCategoria?: number | string;
+  readonly Categoria?: string;
   readonly NombreProducto?: string;
   readonly Descripcion?: string;
   readonly Cantidad?: number;

@@ -66,5 +66,11 @@
     <div class="text-xs faint">
       Keywords: {{ e.keywords.length > 90 ? e.keywords.slice(0, 90) + '…' : e.keywords }}
     </div>
+    @if (e.exclusiones) {
+      <div class="text-xs faint">Excluye: {{ e.exclusiones }}</div>
+    }
+    @if (e.codigosOnu) {
+      <div class="text-xs faint">ONU: {{ e.codigosOnu }}</div>
+    }
   </article>
 }

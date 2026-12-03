@@ -1,7 +1,7 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { StorageKeys } from '../core/storage/storage-keys';
 import { StorageService } from '../core/storage/storage.service';
-import { EMPRESAS_INICIALES, Empresa } from '../domain/empresa';
+import { EMPRESAS_INICIALES, Empresa, completarEmpresa } from '../domain/empresa';
 
 /** Empresas del usuario y cuál está activa. */
 @Injectable({ providedIn: 'root' })
@@ -9,7 +9,8 @@ export class EmpresasStore {
   private readonly storage = inject(StorageService);
 
   private readonly _empresas = signal<readonly Empresa[]>(
-    this.storage.read<Empresa[] | null>(StorageKeys.empresas, null) ?? EMPRESAS_INICIALES,
+    this.storage.read<Empresa[] | null>(StorageKeys.empresas, null)?.map(completarEmpresa) ??
+      EMPRESAS_INICIALES,
   );
   private readonly _activaId = signal(this.storage.readText(StorageKeys.empresaActiva));
 

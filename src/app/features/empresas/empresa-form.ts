@@ -45,6 +45,8 @@ export class EmpresaForm implements OnInit {
     montoMaximo: [50_000_000, [Validators.min(0)]],
     rubro: ['comunicaciones'],
     keywords: [''],
+    exclusiones: [''],
+    codigosOnu: ['', Validators.pattern(/^[\d\s,;]*$/)],
     color: [EMPRESA_COLORES[0] as string],
   });
 

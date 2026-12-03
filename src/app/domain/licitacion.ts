@@ -43,7 +43,12 @@ export interface LicitacionDetalle {
 
 export interface ItemLicitacion {
   readonly correlativo: number | null;
+  /** Código de producto ONU (UNSPSC, 8 dígitos). */
+  readonly codigoProducto: string;
+  readonly categoria: string;
   readonly producto: string;
+  /** Especificación del comprador para el ítem. */
+  readonly especificacion: string;
   readonly cantidad: number | null;
   readonly unidad: string;
   readonly proveedorAdjudicado: string;
@@ -53,7 +58,11 @@ export interface ItemLicitacion {
 
 /** Licitación con la capa de análisis (🟡) calculada para una empresa. */
 export interface LicitacionAnalizada extends Licitacion {
-  /** Coincidencia con el perfil de la empresa (keywords, subrubros, monto). Sirve para ordenar, no predice adjudicación. */
+  /** Afinidad con el perfil de la empresa (0 = nada calza). Sirve para ordenar, no predice adjudicación. */
   readonly score: number;
   readonly subrubro: string | null;
+  /** Por qué calzó, para afinar el perfil. */
+  readonly motivos: readonly string[];
+  /** Término de exclusión que la sacó del Top, si hubo. */
+  readonly excluidaPor: string | null;
 }

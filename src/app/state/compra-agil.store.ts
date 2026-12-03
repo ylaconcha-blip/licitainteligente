@@ -1,3 +1,4 @@
+import { normalizar } from '../domain/texto';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { APP_CONFIG } from '../core/config/app-config';
 import { QuotaExceededError, mensajeDeError, pausa } from '../core/http/errors';
@@ -58,7 +59,7 @@ export class CompraAgilStore {
 
   readonly puntuadas = computed<readonly CompraAgilPuntuada[]>(() => {
     const empresa = this.empresas.activa();
-    const f = this.filtroTexto().trim().toLowerCase();
+    const f = this.filtroTexto().trim();
     return this._abiertas()
       .map((ca) => ({
         ...ca,
@@ -69,11 +70,11 @@ export class CompraAgilStore {
   });
 
   readonly visibles = computed(() => {
-    const f = this.filtroTexto().trim().toLowerCase();
+    const f = normalizar(this.filtroTexto());
     const lista = this.puntuadas();
     if (f)
       return lista.filter(
-        (c) => c.nombre.toLowerCase().includes(f) || c.organismo.toLowerCase().includes(f),
+        (c) => normalizar(c.nombre).includes(f) || normalizar(c.organismo).includes(f),
       );
     return this.soloRelevantes() ? lista.filter((c) => c.relevante) : lista;
   });

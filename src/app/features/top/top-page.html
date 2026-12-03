@@ -22,12 +22,17 @@
       } @else {
         · consulta de vigentes antiguas no disponible
       }
-      · <b>{{ r.vigentes }} vigentes</b> · {{ r.descartadas }} cerradas o vencidas descartadas
+      · <b>{{ r.vigentes }} vigentes</b> · {{ r.descartadas }} cerradas o vencidas descartadas ·
+      <b>{{ store.afines().length }} afines</b> · detalle leído de {{ r.detallesLeidos }}
+      candidatas
     </div>
     @if (r.errores.length) {
       <div class="notice notice-warn">
         ⚠ {{ r.errores.length }} día(s) con error: {{ r.errores[0] }}
       </div>
+    }
+    @if (r.avisoDetalles) {
+      <div class="notice notice-warn">⚠ {{ r.avisoDetalles }}</div>
     }
   }
 
@@ -48,10 +53,8 @@
     <label class="text-xs muted"
       >Mostrar
       <select class="select" [value]="store.modo()" (change)="cambiarModo($event)">
-        <option value="top">
-          Top {{ config.topVigentes }} vigentes + Top {{ config.topRecientes }} recientes
-        </option>
-        <option value="todas">Todas</option>
+        <option value="top">Top {{ config.topLicitaciones }} por afinidad</option>
+        <option value="todas">Todas las vigentes (incluye sin afinidad y excluidas)</option>
       </select>
     </label>
   </div>
@@ -61,15 +64,11 @@
       @if (store.cargandoDetalle()) {
         <span class="spinner"></span>{{ store.avisoDetalle() }}
       } @else {
-        <span>El listado de MP no trae organismo ni monto.</span>
-        <button type="button" class="btn btn-sm" (click)="store.cargarDetalles(porCargar)">
-          Cargar detalle de las {{ porCargar }} visibles
+        <span>{{ store.sinDetalle() }} afines sin detalle: se puntúan solo por título.</span>
+        <button type="button" class="btn btn-sm" (click)="cargarMas()">
+          Leer detalle de 15 más
         </button>
-        <button type="button" class="btn btn-sm" (click)="cargarMas()">Cargar 15 más</button>
-        <span class="faint"
-          >(1 llamada por licitación a tu cuota MP; caché 12 h) ·
-          {{ store.sinDetalle() }} pendientes</span
-        >
+        <span class="faint">(1 llamada por licitación a tu cuota MP; caché 12 h)</span>
         @if (store.avisoDetalle()) {
           <span class="notice notice-warn">{{ store.avisoDetalle() }}</span>
         }
@@ -77,45 +76,27 @@
     </div>
   }
 
-  @if (!store.filtradas().length) {
-    <div class="loading">Sin licitaciones para este filtro.</div>
+  @if (!store.visibles().length) {
+    <div class="loading">
+      @if (store.modo() === 'top' && store.analizadas().length) {
+        Ninguna licitación vigente calza con el perfil. Revisa las keywords en Mis empresas o mira
+        "Todas las vigentes".
+      } @else {
+        Sin licitaciones para este filtro.
+      }
+    </div>
   } @else {
-    @let vig = store.grupoVigentes();
     <h4 class="sec-title">
-      {{ store.modo() === 'top' ? 'Top ' + config.topVigentes + ' ' : '' }}vigentes
-      <span class="muted"
-        >· publicadas hace {{ config.diasRecientes }}+ días, aún abiertas ·
-        {{ vig.visibles.length }} de {{ vig.total }}</span
-      >
+      {{ store.modo() === 'top' ? 'Top ' + config.topLicitaciones + ' por afinidad' : 'Todas' }}
+      <span class="muted">· {{ store.visibles().length }} de {{ store.filtradas().length }}</span>
     </h4>
-    @for (l of vig.visibles; track l.codigo; let i = $index) {
+    @for (l of store.visibles(); track l.codigo; let i = $index) {
       <app-licitacion-card
         [licitacion]="l"
         [posicion]="i + 1"
         [seleccionada]="store.seleccionada()?.codigo === l.codigo"
         (seleccionar)="store.seleccionar($event)"
       />
-    } @empty {
-      <p class="text-sm faint mb-2">Ninguna en este grupo.</p>
-    }
-
-    @let rec = store.grupoRecientes();
-    <h4 class="sec-title mt-2">
-      {{ store.modo() === 'top' ? 'Top ' + config.topRecientes + ' ' : '' }}recién publicadas
-      <span class="muted"
-        >· últimos {{ config.diasRecientes }} días · {{ rec.visibles.length }} de
-        {{ rec.total }}</span
-      >
-    </h4>
-    @for (l of rec.visibles; track l.codigo; let i = $index) {
-      <app-licitacion-card
-        [licitacion]="l"
-        [posicion]="i + 1"
-        [seleccionada]="store.seleccionada()?.codigo === l.codigo"
-        (seleccionar)="store.seleccionar($event)"
-      />
-    } @empty {
-      <p class="text-sm faint">Ninguna en este grupo.</p>
     }
   }
 

@@ -57,6 +57,12 @@
   <div class="fg">
     <label for="e-kw">Keywords (separadas por coma)</label>
     <textarea id="e-kw" rows="3" formControlName="keywords"></textarea>
+    <p class="text-xs faint">
+      Da lo mismo con o sin tilde, mayúsculas o plural ("ferretería" encuentra "FERRETERIA"). En una
+      frase deben aparecer todas sus palabras, en cualquier orden. Las de 3 letras o menos (EPP,
+      SAG) se buscan como palabra exacta. Calzar en el título pesa más que en la descripción o los
+      productos.
+    </p>
     <button
       type="button"
       class="btn btn-sm mt-1"
@@ -67,6 +73,32 @@
     </button>
     @if (ia.error()) {
       <p class="text-xs notice notice-error mt-1">{{ ia.error() }}</p>
+    }
+  </div>
+
+  <div class="fg">
+    <label for="e-excl">Excluir si aparece (separadas por coma)</label>
+    <textarea
+      id="e-excl"
+      rows="2"
+      formControlName="exclusiones"
+      placeholder="obra civil, arriendo, mantención de áreas verdes"
+    ></textarea>
+    <p class="text-xs faint">
+      Saca la licitación del Top aunque calce con las keywords. Se busca en el título y la
+      descripción.
+    </p>
+  </div>
+
+  <div class="fg">
+    <label for="e-onu">Códigos de producto ONU (prefijos, separados por coma)</label>
+    <input id="e-onu" formControlName="codigosOnu" placeholder="4618, 2711" />
+    <p class="text-xs faint">
+      Cada producto de una licitación tiene un código ONU de 8 dígitos. Un prefijo de 4 dígitos
+      cubre una familia completa. Solo se puede comparar en las licitaciones cuyo detalle se leyó.
+    </p>
+    @if (form.controls.codigosOnu.invalid) {
+      <p class="text-xs notice notice-error">Solo números separados por coma.</p>
     }
   </div>
 

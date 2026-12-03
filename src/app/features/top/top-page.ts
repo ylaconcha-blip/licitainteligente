@@ -21,10 +21,13 @@ interface Chip {
 export class TopPage {
   protected readonly store = inject(LicitacionesStore);
   protected readonly config = inject(APP_CONFIG);
-  protected readonly porCargar = this.config.topVigentes + this.config.topRecientes;
 
   protected readonly chips = computed<readonly Chip[]>(() => [
-    { filtro: 'todos', texto: `Todos (${this.store.analizadas().length})`, clase: '' },
+    {
+      filtro: 'todos',
+      texto: `Todas (${this.store.modo() === 'top' ? this.store.afines().length : this.store.analizadas().length})`,
+      clase: '',
+    },
     ...this.store.conteoSubrubros().map((s) => {
       const sr = SubrubroCatalogo.porId(s.id);
       return {

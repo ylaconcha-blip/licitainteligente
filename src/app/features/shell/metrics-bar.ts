@@ -16,12 +16,12 @@ import { ParticipacionesStore } from '../../state/participaciones.store';
       <div class="metric">
         <div class="metric-label">Coinciden con tu perfil</div>
         <div class="metric-value accent">{{ m.relevantes || '—' }}</div>
-        <div class="metric-sub">coincidencia ≥ 55%</div>
+        <div class="metric-sub">algo del perfil calza</div>
       </div>
       <div class="metric">
         <div class="metric-label">Mejor coincidencia</div>
         <div class="metric-value ok-text">{{ m.mejorScore }}%</div>
-        <div class="metric-sub">keywords y subrubros</div>
+        <div class="metric-sub">keywords, ONU y subrubros</div>
       </div>
       <div class="metric">
         <div class="metric-label">Tasa de éxito</div>

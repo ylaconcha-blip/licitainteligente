@@ -10,6 +10,7 @@ import { crearDemoLicitaciones } from './demo-licitaciones';
 import { EmpresasStore } from './empresas.store';
 
 export type EstadoBarrido = 'inicial' | 'barriendo' | 'en-vivo' | 'demo';
+/** `top`: las N más afines. `todas`: todas las vigentes, incluidas las sin afinidad o excluidas. */
 export type FiltroLista = 'todos' | `subrubro:${string}`;
 export type ModoLista = 'top' | 'todas';
 
@@ -21,6 +22,9 @@ export interface ResumenBarrido {
   readonly vigentes: number;
   readonly descartadas: number;
   readonly errores: readonly string[];
+  /** Candidatas cuyo detalle se leyó para puntuar por descripción y productos. */
+  readonly detallesLeidos: number;
+  readonly avisoDetalles: string;
 }
 
 /** Estado y casos de uso del barrido de licitaciones (pestaña Top). */
@@ -51,46 +55,30 @@ export class LicitacionesStore {
   readonly filtro = signal<FiltroLista>('todos');
   readonly modo = signal<ModoLista>('top');
 
-  /** 🟡 Licitaciones con coincidencia de perfil para la empresa activa, de mayor a menor. */
+  /** 🟡 Licitaciones puntuadas para la empresa activa, de mayor a menor afinidad. */
   readonly analizadas = computed<readonly LicitacionAnalizada[]>(() => {
     const empresa = this.empresas.activa();
     return this._licitaciones()
-      .map((l): LicitacionAnalizada => ({
-        ...l,
-        score: this.compatibilidad.licitacion(l, empresa),
-        subrubro: this.compatibilidad.subrubro(l, empresa),
-      }))
-      .sort((a, b) => b.score - a.score);
+      .map((l): LicitacionAnalizada => ({ ...l, ...this.compatibilidad.licitacion(l, empresa) }))
+      .sort((a, b) => b.score - a.score || this.ordenPublicacion(a) - this.ordenPublicacion(b));
   });
+
+  readonly afines = computed(() => this.analizadas().filter((l) => l.score > 0));
 
   readonly filtradas = computed(() => {
     const f = this.filtro();
-    const lista = this.analizadas();
+    const lista = this.modo() === 'top' ? this.afines() : this.analizadas();
     return f.startsWith('subrubro:') ? lista.filter((l) => l.subrubro === f.slice(9)) : lista;
   });
 
-  /** Publicadas hace `diasRecientes` días o más (o antes de la ventana), aún abiertas. */
-  readonly grupoVigentes = computed(() => {
-    const todas = this.filtradas().filter((l) => !this.esReciente(l));
-    return {
-      total: todas.length,
-      visibles: this.modo() === 'top' ? todas.slice(0, this.config.topVigentes) : todas,
-    };
-  });
+  /** Lo que se muestra: el Top N de afines o todas. */
+  readonly visibles = computed(() =>
+    this.modo() === 'top'
+      ? this.filtradas().slice(0, this.config.topLicitaciones)
+      : this.filtradas(),
+  );
 
-  readonly grupoRecientes = computed(() => {
-    const todas = this.filtradas().filter((l) => this.esReciente(l));
-    return {
-      total: todas.length,
-      visibles: this.modo() === 'top' ? todas.slice(0, this.config.topRecientes) : todas,
-    };
-  });
-
-  readonly visibles = computed(() => [
-    ...this.grupoVigentes().visibles,
-    ...this.grupoRecientes().visibles,
-  ]);
-  readonly sinDetalle = computed(() => this._licitaciones().filter((l) => !l.detalle).length);
+  readonly sinDetalle = computed(() => this.afines().filter((l) => !l.detalle).length);
   readonly seleccionada = computed(
     () => this.analizadas().find((l) => l.codigo === this._seleccionado()) ?? null,
   );
@@ -99,14 +87,14 @@ export class LicitacionesStore {
     const lista = this.analizadas();
     return {
       total: lista.length,
-      relevantes: lista.filter((l) => l.score >= 55).length,
+      relevantes: this.afines().length,
       mejorScore: lista[0]?.score ?? 0,
     };
   });
 
   /** Conteo por subrubro de la empresa activa (solo los que tienen resultados). */
   readonly conteoSubrubros = computed(() => {
-    const lista = this.analizadas();
+    const lista = this.afines();
     return this.empresas
       .activa()
       .subrubros.map((id) => ({ id, cantidad: lista.filter((l) => l.subrubro === id).length }))
@@ -177,6 +165,7 @@ export class LicitacionesStore {
       }
       const vigentes = unicas.filter((l) => this.vigencia.esVigente(l));
       this._licitaciones.set(vigentes);
+      const lectura = await this.leerDetalleCandidatas();
       this._resumen.set({
         recibidas,
         unicas: unicas.length,
@@ -185,6 +174,7 @@ export class LicitacionesStore {
         vigentes: vigentes.length,
         descartadas: unicas.length - vigentes.length,
         errores,
+        ...lectura,
       });
       this._estado.set('en-vivo');
     } catch (e) {
@@ -194,37 +184,69 @@ export class LicitacionesStore {
     }
   }
 
-  /** 🟢 Pide el detalle por código de las visibles sin detalle (1 llamada c/u; caché 12 h). */
+  /** 🟢 Lee el detalle de las siguientes `cantidad` afines sin detalle (botón "leer más"). */
   async cargarDetalles(cantidad: number): Promise<void> {
     if (this._cargandoDetalle()) return;
     this._cargandoDetalle.set(true);
     this._avisoDetalle.set('');
-    const visibles = this.visibles();
-    const resto = this._licitaciones().filter((l) => !visibles.some((v) => v.codigo === l.codigo));
-    const pendientes = [...visibles, ...resto]
-      .filter((l) => !l.detalle && l.codigo)
-      .slice(0, cantidad);
-    let hechos = 0;
     try {
-      for (const [i, l] of pendientes.entries()) {
-        this._avisoDetalle.set(`Cargando detalle ${i + 1}/${pendientes.length}…`);
+      const pendientes = this.afines()
+        .filter((l) => !l.detalle && l.codigo)
+        .slice(0, cantidad);
+      const r = await this.leerDetalles(pendientes, (i, n) =>
+        this._avisoDetalle.set(`Leyendo detalle ${i}/${n}…`),
+      );
+      this._avisoDetalle.set(r.aviso);
+    } finally {
+      this._cargandoDetalle.set(false);
+    }
+  }
+
+  /**
+   * El listado de MP solo trae el título. Para puntuar por descripción y productos (y
+   * categoría ONU) se lee el detalle de las mejores candidatas por título.
+   */
+  private async leerDetalleCandidatas(): Promise<{
+    detallesLeidos: number;
+    avisoDetalles: string;
+  }> {
+    const candidatas = this.afines()
+      .filter((l) => !l.detalle && l.codigo)
+      .slice(0, this.config.detalleCandidatos);
+    const r = await this.leerDetalles(candidatas, (i, n) =>
+      this._progreso.set({
+        porcentaje: 90 + Math.round((i / n) * 10),
+        texto: `Leyendo detalle de las mejores candidatas ${i}/${n}…`,
+      }),
+    );
+    return { detallesLeidos: r.leidos, avisoDetalles: r.aviso };
+  }
+
+  private async leerDetalles(
+    lista: readonly Licitacion[],
+    avance: (i: number, total: number) => void,
+  ): Promise<{ leidos: number; aviso: string }> {
+    let leidos = 0;
+    try {
+      for (const [i, l] of lista.entries()) {
+        avance(i + 1, lista.length);
         const enCache = this.api.estaEnCache(l.codigo);
         const raw = await this.api.detalle(l.codigo);
         if (raw) {
           this.reemplazar(this.mapeador.conDetalle(l, raw));
-          hechos++;
+          leidos++;
         }
-        if (!enCache && i < pendientes.length - 1) await pausa(1200);
+        if (!enCache && i < lista.length - 1) await pausa(this.config.pausaDetalleMs);
       }
-      this._avisoDetalle.set('');
+      return { leidos, aviso: '' };
     } catch (e) {
-      this._avisoDetalle.set(
-        e instanceof QuotaExceededError
-          ? `Límite de la API (429) tras ${hechos} detalles. Espera unos minutos y reintenta.`
-          : mensajeDeError(e),
-      );
-    } finally {
-      this._cargandoDetalle.set(false);
+      return {
+        leidos,
+        aviso:
+          e instanceof QuotaExceededError
+            ? `Límite de la API (429) tras ${leidos} detalles. Espera unos minutos y reintenta.`
+            : mensajeDeError(e),
+      };
     }
   }
 
@@ -245,8 +267,9 @@ export class LicitacionesStore {
     this._licitaciones.update((lista) => lista.map((x) => (x.codigo === l.codigo ? l : x)));
   }
 
-  private esReciente(l: Licitacion): boolean {
-    return l.diasPublicada !== null && l.diasPublicada < this.config.diasRecientes;
+  /** Para desempatar: primero las recién publicadas; las anteriores a la ventana al final. */
+  private ordenPublicacion(l: Licitacion): number {
+    return l.diasPublicada ?? Number.MAX_SAFE_INTEGER;
   }
 
   private usarDemo(motivo: string): void {

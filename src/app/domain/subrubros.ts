@@ -1,14 +1,16 @@
+import { Termino, TextoBuscable } from './texto';
+
 export type TonoSubrubro = 'blue' | 'amber' | 'agri' | 'salud' | 'industrial';
 
 export interface Subrubro {
   readonly id: string;
   readonly label: string;
   readonly tono: TonoSubrubro;
-  readonly keywords: readonly string[];
+  readonly terminos: readonly Termino[];
 }
 
 function sr(id: string, label: string, tono: TonoSubrubro, kw: string): Subrubro {
-  return { id, label, tono, keywords: kw.split(',').map((k) => k.trim().toLowerCase()) };
+  return { id, label, tono, terminos: Termino.lista(kw) };
 }
 
 /** Catálogo de subrubros: identifica de qué trata una licitación por palabras clave. */
@@ -95,8 +97,8 @@ export class SubrubroCatalogo {
     return SubrubroCatalogo.todos.find((s) => s.id === id);
   }
 
-  /** ¿El texto (ya en minúsculas) contiene alguna keyword del subrubro? */
-  static coincide(id: string, textoMinusculas: string): boolean {
-    return SubrubroCatalogo.porId(id)?.keywords.some((k) => textoMinusculas.includes(k)) ?? false;
+  /** ¿El texto contiene algún término del subrubro? */
+  static coincide(id: string, texto: TextoBuscable): boolean {
+    return SubrubroCatalogo.porId(id)?.terminos.some((t) => t.calzaCon(texto)) ?? false;
   }
 }
