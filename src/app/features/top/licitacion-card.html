@@ -7,7 +7,12 @@
   (click)="seleccionar.emit(l.codigo)"
 >
   <div class="licit-header">
-    <div class="licit-title">{{ posicion() }}. {{ l.nombre || 'Sin nombre' }}</div>
+    <div class="licit-title">
+      @if (guardada()) {
+        <span class="marca-guardada" title="Guardada">★</span>
+      }
+      {{ posicion() }}. {{ l.nombre || 'Sin nombre' }}
+    </div>
     <span
       class="score-badge"
       [class]="claseScore()"

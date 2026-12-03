@@ -40,10 +40,12 @@ export class MercadoPublicoApi {
   }
 
   /** Detalle por código, con caché local para no gastar cuota. */
-  async detalle(codigo: string): Promise<MpLicitacionRaw | null> {
-    const cache = this.storage.read<Record<string, EntradaCache>>(StorageKeys.cacheDetalle, {});
-    const hit = cache[codigo];
-    if (hit && Date.now() - hit.t < this.config.cacheDetalleHoras * 3600_000) return hit.d;
+  /** Detalle por código. `fresco` ignora el caché (para detectar cambios de fechas o estado). */
+  async detalle(codigo: string, fresco = false): Promise<MpLicitacionRaw | null> {
+    if (!fresco && this.estaEnCache(codigo)) {
+      return this.storage.read<Record<string, EntradaCache>>(StorageKeys.cacheDetalle, {})[codigo]!
+        .d;
+    }
 
     const lista = await this.listado({ codigo });
     const det = lista[0] ?? null;

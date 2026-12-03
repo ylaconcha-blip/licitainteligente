@@ -989,3 +989,49 @@ a {
 .bar-blue {
   background: #185fa5;
 }
+
+/* Guardadas */
+a.metric {
+  color: inherit;
+  text-decoration: none;
+}
+a.metric:hover {
+  border-color: #185fa5;
+}
+.guardada {
+  background: #fff;
+  border: 1px solid #e5e5e0;
+  border-left: 4px solid #c9c9c2;
+  border-radius: 10px;
+  padding: 0.75rem 0.9rem;
+  margin-bottom: 0.6rem;
+}
+.guardada.urg-urgente {
+  border-left-color: #c0392b;
+}
+.guardada.urg-pronto {
+  border-left-color: #d68910;
+}
+.guardada.urg-normal {
+  border-left-color: #1e8449;
+}
+.guardada.urg-cerrada,
+.guardada.estado-descartada {
+  opacity: 0.6;
+}
+.guardada textarea {
+  width: 100%;
+  font: inherit;
+  font-size: 12px;
+  border: 1px solid #e5e5e0;
+  border-radius: 6px;
+  padding: 0.4rem;
+  resize: vertical;
+}
+.cambio-mp {
+  font-size: 11px;
+  color: #a04000;
+}
+.marca-guardada {
+  color: #d68910;
+}

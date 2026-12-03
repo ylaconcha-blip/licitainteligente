@@ -18,6 +18,7 @@ export class LicitacionCard {
   readonly licitacion = input.required<LicitacionAnalizada>();
   readonly posicion = input.required<number>();
   readonly seleccionada = input(false);
+  readonly guardada = input(false);
   readonly seleccionar = output<string>();
 
   protected readonly claseScore = computed(() => claseScore(this.licitacion().score));

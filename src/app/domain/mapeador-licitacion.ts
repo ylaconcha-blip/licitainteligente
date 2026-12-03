@@ -83,6 +83,7 @@ export class MapeadorLicitacion {
         responsableContrato: d.NombreResponsableContrato ?? '',
         emailContrato: d.EmailResponsableContrato ?? '',
         fonoContrato: d.FonoResponsableContrato ?? '',
+        fechaFinalPreguntas: d.Fechas?.FechaFinal ?? '',
         fechaAperturaTecnica: d.Fechas?.FechaActoAperturaTecnica ?? '',
         fechaAdjudicacionEstimada: d.Fechas?.FechaEstimadaAdjudicacion ?? '',
         items: (d.Items?.Listado ?? []).map((it) => this.item(it)),

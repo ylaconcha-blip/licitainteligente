@@ -5,7 +5,7 @@
 export const StorageKeys = {
   empresas: 'li2.empresas',
   empresaActiva: 'li2.empresaActiva',
-  participaciones: 'li2.participaciones',
+  guardadas: 'li2.guardadas',
   ticketMp: 'li2.ticketMp',
   anthropicKey: 'li2.anthropicKey',
   cacheDetalle: 'li2.cacheDetalle',
@@ -22,7 +22,6 @@ export type StorageKey = (typeof StorageKeys)[keyof typeof StorageKeys];
 export const LegacyKeys = {
   empresas: 'licit_empresas',
   empresaActiva: 'licit_active_empresa',
-  participaciones: 'licit_part',
   ticketMp: 'licit_mp_ticket',
   anthropicKey: 'licit_api_key',
   historialCompraAgil: 'ca_cache',

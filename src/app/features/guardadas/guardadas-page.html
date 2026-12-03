@@ -1,0 +1,116 @@
+<div class="row-between mb-1">
+  <div class="text-xs muted">
+    @switch (store.sincronizacion()) {
+      @case ('sincronizado') {
+        🟢 Guardadas en este navegador y en el servidor local
+      }
+      @case ('sincronizando') {
+        <span class="spinner"></span> Sincronizando con el servidor…
+      }
+      @default {
+        ⚪ Guardadas solo en este navegador: el servidor local no responde. Se sincronizan al
+        volver.
+      }
+    }
+  </div>
+  <div class="row">
+    <label class="text-xs muted"
+      >Mostrar
+      <select class="select" [value]="store.filtro()" (change)="cambiarFiltro($event)">
+        <option value="pendientes">Pendientes</option>
+        <option value="todas">Todas (incluye cerradas, ofertadas y descartadas)</option>
+      </select>
+    </label>
+    <button
+      type="button"
+      class="btn btn-sm"
+      [disabled]="store.revisando() || !store.pendientes().length"
+      (click)="store.revisarCambios()"
+      title="Vuelve a consultar Mercado Público por cada pendiente"
+    >
+      @if (store.revisando()) {
+        <span class="spinner"></span>
+      }
+      Revisar cambios en MP
+    </button>
+  </div>
+</div>
+@if (store.avisoRevision()) {
+  <div class="notice notice-info mb-1">{{ store.avisoRevision() }}</div>
+}
+
+@for (g of store.visibles(); track g.id) {
+  @let u = urgencia(g);
+  <article class="guardada" [class]="'urg-' + u + ' estado-' + g.estado">
+    <div class="row-between">
+      <div class="grow">
+        <span class="tag tag-gray">{{
+          g.tipo === 'licitacion' ? 'Licitación' : 'Compra Ágil'
+        }}</span>
+        <b> {{ g.nombre || 'Sin nombre' }}</b>
+      </div>
+      <a [href]="g.link" target="_blank" rel="noopener" class="text-xs">Mercado Público →</a>
+    </div>
+    <div class="licit-meta">
+      <span>{{ g.organismo || '—' }}</span>
+      @if (g.region) {
+        <span>{{ g.region }}</span>
+      }
+      @if (g.monto > 0) {
+        <span>{{ g.monto | clp }}</span>
+      }
+      <span class="faint">ID: {{ g.codigo }}</span>
+      <span class="faint">{{ g.empresaNombre }}</span>
+    </div>
+    <div class="row mt-1">
+      @if (g.fechaCierre) {
+        <span class="tag" [class]="claseTag(u)"
+          >Cierre {{ g.fechaCierre | date: 'EEE dd MMM HH:mm' }} · {{ plazo(g.fechaCierre) }}</span
+        >
+      } @else {
+        <span class="tag tag-gray">Sin fecha de cierre</span>
+      }
+      @if (g.fechaPreguntas) {
+        <span class="tag tag-gray"
+          >Preguntas hasta {{ g.fechaPreguntas | date: 'dd MMM HH:mm' }} ·
+          {{ plazo(g.fechaPreguntas) }}</span
+        >
+      }
+      @if (g.estadoMp) {
+        <span class="tag tag-gray">MP: {{ g.estadoMp }}</span>
+      }
+    </div>
+    @for (c of g.cambios.slice(0, 3); track $index) {
+      <div class="cambio-mp">⚠ {{ c }}</div>
+    }
+    <div class="row mt-1">
+      <select
+        class="select"
+        [value]="g.estado"
+        (change)="cambiarEstado(g.id, $event)"
+        aria-label="Estado"
+      >
+        @for (e of estados; track e[0]) {
+          <option [value]="e[0]">{{ e[1] }}</option>
+        }
+      </select>
+      <button type="button" class="btn btn-sm" (click)="store.quitar(g.id)">Quitar</button>
+    </div>
+    <textarea
+      class="mt-1"
+      rows="2"
+      placeholder="Nota: qué falta, a quién cotizar, garantías…"
+      [value]="g.nota"
+      (blur)="cambiarNota(g.id, $event)"
+      aria-label="Nota"
+    ></textarea>
+  </article>
+} @empty {
+  <div class="loading">
+    @if (store.filtro() === 'pendientes') {
+      No hay guardadas pendientes. En el Top o en Compra Ágil, abre una y pulsa «☆ Guardar».
+    } @else {
+      No hay guardadas.
+    }
+  </div>
+}

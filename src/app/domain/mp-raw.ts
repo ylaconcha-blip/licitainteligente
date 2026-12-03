@@ -35,10 +35,14 @@ export interface MpLicitacionRaw {
   readonly FechaCierre?: string;
   readonly Fechas?: {
     readonly FechaCierre?: string;
+    /** Fecha final de preguntas. */
+    readonly FechaFinal?: string;
     readonly FechaActoAperturaTecnica?: string;
     readonly FechaEstimadaAdjudicacion?: string;
   };
   readonly CodigoEstado?: number | string;
+  /** Texto del estado en el detalle ("Publicada", "Cerrada", "Suspendida"…). */
+  readonly Estado?: string;
   readonly Tipo?: string;
   readonly DiasCierreLicitacion?: number | string;
   readonly CantidadReclamos?: number | string;

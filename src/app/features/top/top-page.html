@@ -95,6 +95,7 @@
         [licitacion]="l"
         [posicion]="i + 1"
         [seleccionada]="store.seleccionada()?.codigo === l.codigo"
+        [guardada]="guardadas.esGuardada('licitacion', l.codigo)"
         (seleccionar)="store.seleccionar($event)"
       />
     }

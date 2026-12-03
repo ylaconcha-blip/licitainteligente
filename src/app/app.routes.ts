@@ -13,10 +13,9 @@ export const routes: Routes = [
     loadComponent: () => import('./features/empresas/empresas-page').then((m) => m.EmpresasPage),
   },
   {
-    path: 'participaciones',
-    title: 'Participaciones',
-    loadComponent: () =>
-      import('./features/participaciones/participaciones-page').then((m) => m.ParticipacionesPage),
+    path: 'guardadas',
+    title: 'Guardadas',
+    loadComponent: () => import('./features/guardadas/guardadas-page').then((m) => m.GuardadasPage),
   },
   {
     path: 'bases',

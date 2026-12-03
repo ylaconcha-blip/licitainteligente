@@ -1,12 +1,15 @@
 import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
 import { CompraAgil, CompraAgilDetalle } from '../../domain/compra-agil';
+import { URL_PORTAL_COMPRA_AGIL } from '../../domain/guardada';
 import { ClpPipe } from '../../shared/pipes/clp.pipe';
+import { BotonGuardar } from '../../shared/ui/boton-guardar';
 import { DataItem } from '../../shared/ui/data-item';
+import { GuardadasStore } from '../../state/guardadas.store';
 
 @Component({
   selector: 'app-compra-agil-detalle',
-  imports: [DatePipe, ClpPipe, DataItem],
+  imports: [DatePipe, ClpPipe, DataItem, BotonGuardar],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let ca = compra();
@@ -14,11 +17,11 @@ import { DataItem } from '../../shared/ui/data-item';
     <article class="panel mt-2">
       <div class="row-between mb-1">
         <h3 class="grow">{{ ca.nombre }}</h3>
-        <a
-          href="https://compra-agil.mercadopublico.cl/"
-          target="_blank"
-          rel="noopener"
-          class="text-xs"
+        <app-boton-guardar
+          [guardada]="guardadas.esGuardada('compra-agil', ca.codigo)"
+          (alternar)="guardadas.alternarCompraAgil(ca)"
+        />
+        <a [href]="urlPortal" target="_blank" rel="noopener" class="text-xs"
           >Portal Compra Ágil →</a
         >
       </div>
@@ -129,6 +132,8 @@ import { DataItem } from '../../shared/ui/data-item';
   `,
 })
 export class CompraAgilDetalleView {
+  protected readonly guardadas = inject(GuardadasStore);
+  protected readonly urlPortal = URL_PORTAL_COMPRA_AGIL;
   readonly compra = input.required<CompraAgil>();
   readonly detalle = input<CompraAgilDetalle | null>(null);
 }

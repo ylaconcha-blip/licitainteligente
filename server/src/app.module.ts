@@ -4,6 +4,7 @@ import { existsSync } from 'node:fs';
 import { cargarConfig } from './config/app-config.js';
 import { ConfigModule } from './config/config.module.js';
 import { DatabaseModule } from './database/database.module.js';
+import { GuardadasModule } from './guardadas/guardadas.module.js';
 import { HistorialModule } from './historial/historial.module.js';
 import { IngestaModule } from './ingesta/ingesta.module.js';
 
@@ -16,6 +17,13 @@ function webEstatica(): DynamicModule[] {
 }
 
 @Module({
-  imports: [ConfigModule, DatabaseModule, IngestaModule, HistorialModule, ...webEstatica()],
+  imports: [
+    ConfigModule,
+    DatabaseModule,
+    IngestaModule,
+    HistorialModule,
+    GuardadasModule,
+    ...webEstatica(),
+  ],
 })
 export class AppModule {}

@@ -55,7 +55,12 @@
       (click)="seleccionar(ca)"
     >
       <div class="licit-header">
-        <div class="licit-title">{{ i + 1 }}. {{ ca.nombre || 'Sin nombre' }}</div>
+        <div class="licit-title">
+          @if (guardadas.esGuardada('compra-agil', ca.codigo)) {
+            <span class="marca-guardada" title="Guardada">★</span>
+          }
+          {{ i + 1 }}. {{ ca.nombre || 'Sin nombre' }}
+        </div>
         <span class="score-badge" [class]="claseScore(ca.score)">{{ ca.score }}%</span>
       </div>
       <div class="licit-meta">

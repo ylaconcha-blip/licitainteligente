@@ -5,6 +5,7 @@ import { ClpPipe } from '../../shared/pipes/clp.pipe';
 import { Loading } from '../../shared/ui/loading';
 import { ScoreBar, claseScore } from '../../shared/ui/score-bar';
 import { CompraAgilPuntuada, CompraAgilStore } from '../../state/compra-agil.store';
+import { GuardadasStore } from '../../state/guardadas.store';
 import { CompraAgilDetalleView } from './compra-agil-detalle';
 
 /** Compras Ágiles abiertas. El barrido ocurre solo al abrir esta vista. */
@@ -16,6 +17,7 @@ import { CompraAgilDetalleView } from './compra-agil-detalle';
 })
 export class CompraAgilActivas implements OnInit {
   protected readonly store = inject(CompraAgilStore);
+  protected readonly guardadas = inject(GuardadasStore);
   protected readonly regiones = Object.entries(REGIONES);
   protected readonly claseScore = claseScore;
   protected readonly seleccion = signal<{

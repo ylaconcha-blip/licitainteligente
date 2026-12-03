@@ -15,5 +15,5 @@ export function configurarApp(app: INestApplication, config: AppConfig): void {
     }
     next();
   });
-  app.enableCors({ origin: [...config.origenesPermitidos], methods: ['GET', 'POST'] });
+  app.enableCors({ origin: [...config.origenesPermitidos], methods: ['GET', 'POST', 'PUT'] });
 }

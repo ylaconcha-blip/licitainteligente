@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { APP_CONFIG } from '../../core/config/app-config';
 import { SubrubroCatalogo } from '../../domain/subrubros';
 import { Loading } from '../../shared/ui/loading';
+import { GuardadasStore } from '../../state/guardadas.store';
 import { FiltroLista, LicitacionesStore, ModoLista } from '../../state/licitaciones.store';
 import { LicitacionCard } from './licitacion-card';
 import { LicitacionDetail } from './licitacion-detail';
@@ -21,6 +22,7 @@ interface Chip {
 export class TopPage {
   protected readonly store = inject(LicitacionesStore);
   protected readonly config = inject(APP_CONFIG);
+  protected readonly guardadas = inject(GuardadasStore);
 
   protected readonly chips = computed<readonly Chip[]>(() => [
     {

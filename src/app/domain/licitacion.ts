@@ -36,6 +36,7 @@ export interface LicitacionDetalle {
   readonly responsableContrato: string;
   readonly emailContrato: string;
   readonly fonoContrato: string;
+  readonly fechaFinalPreguntas: string;
   readonly fechaAperturaTecnica: string;
   readonly fechaAdjudicacionEstimada: string;
   readonly items: readonly ItemLicitacion[];

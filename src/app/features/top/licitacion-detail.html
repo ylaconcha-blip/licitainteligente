@@ -3,6 +3,10 @@
 <article class="panel mt-2">
   <div class="row-between mb-1">
     <h3 class="grow">{{ l.nombre || 'Sin nombre' }}</h3>
+    <app-boton-guardar
+      [guardada]="guardadas.esGuardada('licitacion', l.codigo)"
+      (alternar)="guardadas.alternarLicitacion(l)"
+    />
     <a [href]="urlPortal()" target="_blank" rel="noopener" class="text-xs">Ver en portal →</a>
   </div>
   <div class="text-xs muted mb-1">
@@ -132,10 +136,4 @@
       <a [href]="l.actaUrl" target="_blank" rel="noopener">🟢 Ver acta de adjudicación →</a>
     </p>
   }
-
-  <div class="row mt-1">
-    <a class="btn btn-sm" routerLink="/participaciones" [queryParams]="{ codigo: l.codigo }"
-      >Registrar participación ↗</a
-    >
-  </div>
 </article>

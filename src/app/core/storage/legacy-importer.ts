@@ -1,7 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { AdjudicacionCompraAgil, Cotizacion } from '../../domain/compra-agil';
 import { Empresa } from '../../domain/empresa';
-import { Participacion, ResultadoParticipacion } from '../../domain/participacion';
 import { LegacyKey, LegacyKeys, StorageKey, StorageKeys } from './storage-keys';
 import { StorageService } from './storage.service';
 
@@ -17,17 +16,6 @@ interface EmpresaV10 {
   subrubros?: string[];
   keywords?: string;
   color?: string;
-}
-interface ParticipacionV10 {
-  codigo?: string;
-  nombre?: string;
-  org?: string;
-  monto?: string;
-  resultado?: string;
-  puntaje?: string;
-  notas?: string;
-  fecha?: string;
-  empresa?: string;
 }
 interface CaV10 {
   codigo: string;
@@ -69,13 +57,6 @@ export class LegacyImporter {
         empresas.map((e) => this.empresa(e)),
       );
     }
-    const parts = this.storage.read<ParticipacionV10[]>(LegacyKeys.participaciones, []);
-    if (parts.length) {
-      this.storage.write(
-        StorageKeys.participaciones,
-        parts.map((p) => this.participacion(p)),
-      );
-    }
     const ca = this.storage.read<CaV10[]>(LegacyKeys.historialCompraAgil, []);
     if (ca.length) {
       this.storage.write(
@@ -106,22 +87,6 @@ export class LegacyImporter {
       exclusiones: '',
       codigosOnu: '',
       color: e.color ?? '#185FA5',
-    };
-  }
-
-  private participacion(p: ParticipacionV10): Participacion {
-    const r: ResultadoParticipacion =
-      p.resultado === 'won' || p.resultado === 'lost' ? p.resultado : 'pending';
-    return {
-      codigo: p.codigo ?? '',
-      nombre: p.nombre ?? '',
-      organismo: p.org ?? '',
-      monto: p.monto ?? '',
-      resultado: r,
-      puntaje: p.puntaje ?? '',
-      notas: p.notas ?? '',
-      fecha: p.fecha ?? '',
-      empresaNombre: p.empresa ?? '',
     };
   }
 

@@ -13,6 +13,8 @@ export interface AppConfig {
   readonly carpetaWeb: string;
   readonly origenesPermitidos: readonly string[];
   readonly memoriaDuckDb: string;
+  /** Archivo JSON con las licitaciones y Compras Ágiles guardadas para revisar. */
+  readonly archivoGuardadas: string;
 }
 
 export const APP_CONFIG = Symbol('APP_CONFIG');
@@ -32,5 +34,6 @@ export function cargarConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
       .map((o) => o.trim())
       .filter(Boolean),
     memoriaDuckDb: env['LI_MEMORIA'] ?? '2GB',
+    archivoGuardadas: resolve(env['LI_GUARDADAS'] ?? `${base}/guardadas.json`),
   };
 }

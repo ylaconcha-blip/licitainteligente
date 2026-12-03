@@ -1,25 +1,25 @@
 import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { urlLicitacion } from '../../domain/guardada';
 import { LicitacionAnalizada } from '../../domain/licitacion';
 import { ClpPipe } from '../../shared/pipes/clp.pipe';
 import { DataItem, Tono } from '../../shared/ui/data-item';
+import { BotonGuardar } from '../../shared/ui/boton-guardar';
 import { SourceLegend } from '../../shared/ui/source-badge';
+import { GuardadasStore } from '../../state/guardadas.store';
 
 /** Ficha de una licitación: solo datos reales de la API (🟢) o "no disponible" (⚪). */
 @Component({
   selector: 'app-licitacion-detail',
-  imports: [DatePipe, RouterLink, ClpPipe, DataItem, SourceLegend],
+  imports: [DatePipe, ClpPipe, DataItem, SourceLegend, BotonGuardar],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './licitacion-detail.html',
 })
 export class LicitacionDetail {
+  protected readonly guardadas = inject(GuardadasStore);
   readonly licitacion = input.required<LicitacionAnalizada>();
 
-  protected readonly urlPortal = computed(
-    () =>
-      `https://www.mercadopublico.cl/Procurement/Modules/RFB/DetailsAcquisition.aspx?qs=${encodeURIComponent(this.licitacion().codigo)}`,
-  );
+  protected readonly urlPortal = computed(() => urlLicitacion(this.licitacion().codigo));
   protected readonly tonoCierre = computed<Tono>(() => {
     const d = this.licitacion().diasCierre;
     if (d <= 0) return '';
