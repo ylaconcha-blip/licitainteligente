@@ -128,7 +128,7 @@ export class IngestaService {
 
       this.paso(mes, 'Leyendo CSV');
       const lectura = `read_csv(${lit(csv)}, delim = ';', header = true, all_varchar = true,
-        encoding = 'latin-1', ignore_errors = true, null_padding = true, strict_mode = false)`;
+        encoding = 'utf-8', quote = '"', escape = '"', ignore_errors = true)`;
       const presentes = new Set(
         (
           await this.db.consultar<{ column_name: string }>(

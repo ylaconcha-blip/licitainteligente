@@ -37,7 +37,7 @@ describe('Historial (e2e)', () => {
       .expect(503);
   });
 
-  it('carga el zip del mes (latin-1, coma decimal) y lo informa', async () => {
+  it('carga el zip del mes (windows-1252, coma decimal) y lo informa', async () => {
     const ingesta = app.get(IngestaService);
     expect(ingesta.estado().zips).toMatchObject([{ mes: '2026-10', cargado: false }]);
     const [resultado] = await ingesta.cargar(ingesta.estado().zips.map((z) => z.archivo));

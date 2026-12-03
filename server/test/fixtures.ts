@@ -49,7 +49,7 @@ export interface LineaPrueba {
   agil?: boolean;
 }
 
-/** CSV con el formato real de Datos Abiertos: ";" y latin-1, coma decimal. */
+/** CSV con el formato real de Datos Abiertos: ";" y codificación de un byte (windows-1252), coma decimal. */
 export function csvDatosAbiertos(lineas: readonly LineaPrueba[]): Buffer {
   const filas = lineas.map((l, i) =>
     [

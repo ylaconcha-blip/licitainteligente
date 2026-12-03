@@ -1,6 +1,6 @@
 /**
  * Columnas del CSV mensual de órdenes de compra de Datos Abiertos ChileCompra
- * (separador ";", codificación latin-1) y su nombre en la base.
+ * (separador ";", windows-1252; se convierte a UTF-8 al extraer) y su nombre en la base.
  * Columnas faltantes en un mes se cargan como NULL.
  */
 export type MapaColumnas = Readonly<Record<string, string>>;
