@@ -21,6 +21,7 @@ export const PESOS = {
   keywordCuerpo: 10,
   topeCuerpo: 30,
   categoriaOnu: 30,
+  organismo: 10,
   subrubro: 10,
   montoSobreTope: -15,
   reclamos: -5,
@@ -45,6 +46,9 @@ export class CalculadorCompatibilidad {
     const keywords = Termino.lista(e.keywords);
     const enTitulo = titulo.calzan(keywords);
     const enCuerpo = cuerpo.calzan(keywords.filter((k) => !enTitulo.includes(k)));
+    const enOrganismo = new TextoBuscable(l.organismo).calzan(
+      keywords.filter((k) => !enTitulo.includes(k) && !enCuerpo.includes(k)),
+    );
     const onu = this.categoriaOnu(
       e,
       items.map((i) => i.codigoProducto),
@@ -63,6 +67,10 @@ export class CalculadorCompatibilidad {
     if (enCuerpo.length) {
       s += Math.min(PESOS.topeCuerpo, enCuerpo.length * PESOS.keywordCuerpo);
       motivos.push(`Descripción/productos: ${enCuerpo.map((k) => k.original).join(', ')}`);
+    }
+    if (enOrganismo.length) {
+      s += PESOS.organismo;
+      motivos.push(`Organismo: ${enOrganismo.map((k) => k.original).join(', ')}`);
     }
     if (onu) {
       s += PESOS.categoriaOnu;

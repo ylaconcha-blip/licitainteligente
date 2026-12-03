@@ -51,6 +51,16 @@ describe('CalculadorCompatibilidad', () => {
     expect(calc.licitacion(l, brauer).score).toBe(0);
   });
 
+  it('suma poco si solo calza el organismo comprador', () => {
+    const l = mapeador.conDetalle(lic('Compra de insumos varios'), {
+      Comprador: { NombreOrganismo: 'Servicio Agrícola y Ganadero' },
+    });
+    const conSag: Empresa = { ...outro, keywords: 'servicio agrícola y ganadero' };
+    const a = calc.licitacion(l, conSag);
+    expect(a.score).toBe(PESOS.organismo);
+    expect(a.motivos).toEqual(['Organismo: servicio agrícola y ganadero']);
+  });
+
   it('la exclusión deja el puntaje en 0 aunque calce', () => {
     const conExclusion: Empresa = { ...brauer, exclusiones: 'obra civil' };
     const a = calc.licitacion(lic('Materiales para OBRA CIVIL'), conExclusion);
