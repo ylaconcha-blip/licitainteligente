@@ -46,6 +46,8 @@ export class AnthropicClient {
     contenido: BloqueContenido[];
     herramienta: { name: string; description: string; input_schema: object };
     maxTokens: number;
+    /** Por defecto, el modelo que lee bases. */
+    modelo?: string;
   }): Promise<ResultadoHerramienta<T>> {
     if (!this.configurado) {
       throw new ServiceUnavailableException(
@@ -62,7 +64,7 @@ export class AnthropicClient {
           'anthropic-version': '2023-06-01',
         },
         body: JSON.stringify({
-          model: this.config.modeloBases,
+          model: opciones.modelo ?? this.config.modeloBases,
           max_tokens: opciones.maxTokens,
           system: opciones.sistema,
           tools: [opciones.herramienta],
@@ -85,11 +87,13 @@ export class AnthropicClient {
       (b) => b.type === 'tool_use' && b.name === opciones.herramienta.name,
     );
     if (!uso?.input) {
-      throw new ServiceUnavailableException('El modelo no devolvió la ficha. Intenta de nuevo.');
+      throw new ServiceUnavailableException(
+        'El modelo no devolvió una respuesta válida. Intenta de nuevo.',
+      );
     }
     if (cuerpo.stop_reason === 'max_tokens') {
       throw new ServiceUnavailableException(
-        'La ficha quedó incompleta (demasiado larga). Analiza los documentos en dos partes.',
+        'La respuesta quedó incompleta (demasiado larga). Divide los documentos en dos partes.',
       );
     }
     return {

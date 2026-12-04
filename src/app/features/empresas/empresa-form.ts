@@ -8,8 +8,9 @@ import {
   signal,
 } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { AiRequest } from '../../core/ai/ai-request';
-import { Prompts } from '../../core/ai/prompts';
+import { HttpErrorResponse } from '@angular/common/http';
+import { mensajeDeError } from '../../core/http/errors';
+import { IaApi } from '../../data-access/ia.api';
 import { EMPRESA_COLORES, Empresa, RUBROS } from '../../domain/empresa';
 import { SubrubroCatalogo } from '../../domain/subrubros';
 
@@ -19,13 +20,14 @@ export type DatosEmpresa = Omit<Empresa, 'id'>;
 @Component({
   selector: 'app-empresa-form',
   imports: [ReactiveFormsModule],
-  providers: [AiRequest],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './empresa-form.html',
 })
 export class EmpresaForm implements OnInit {
   private readonly fb = inject(FormBuilder).nonNullable;
-  protected readonly ia = inject(AiRequest);
+  private readonly iaApi = inject(IaApi);
+  protected readonly generando = signal(false);
+  protected readonly errorIa = signal('');
 
   readonly empresa = input<Empresa | null>(null);
   readonly colorSugerido = input<string>(EMPRESA_COLORES[0]);
@@ -71,12 +73,24 @@ export class EmpresaForm implements OnInit {
 
   protected async generarKeywords(): Promise<void> {
     const { descripcion, rubro } = this.form.getRawValue();
+    this.errorIa.set('');
     if (!descripcion.trim()) {
-      this.ia.error.set('Escribe una descripción primero.');
+      this.errorIa.set('Escribe una descripción primero.');
       return;
     }
-    const kw = await this.ia.ejecutar(Prompts.keywordsEmpresa(descripcion, rubro), 180);
-    if (kw) this.form.controls.keywords.setValue(kw.trim());
+    this.generando.set(true);
+    try {
+      const kw = await this.iaApi.sugerirKeywords(descripcion, rubro);
+      if (kw.length) this.form.controls.keywords.setValue(kw.join(', '));
+    } catch (e) {
+      this.errorIa.set(
+        e instanceof HttpErrorResponse && e.status === 0
+          ? 'El servidor local no responde: la sugerencia con IA corre ahí.'
+          : mensajeDeError(e),
+      );
+    } finally {
+      this.generando.set(false);
+    }
   }
 
   protected enviar(): void {

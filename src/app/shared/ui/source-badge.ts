@@ -6,16 +6,15 @@ import {
   input,
 } from '@angular/core';
 
-export type Fuente = 'real' | 'analisis' | 'prediccion' | 'nd';
+export type Fuente = 'real' | 'analisis' | 'nd';
 
 const ETIQUETAS: Record<Fuente, { icono: string; texto: string }> = {
   real: { icono: '🟢', texto: 'Dato real API' },
   analisis: { icono: '🟡', texto: 'Análisis app' },
-  prediccion: { icono: '🔵', texto: 'Predicción IA' },
   nd: { icono: '⚪', texto: 'No disponible' },
 };
 
-/** Marca el origen de un dato: el corazón del flujo dato real → análisis → predicción. */
+/** Marca el origen de un dato: dato real de la API, análisis de la app o no disponible. */
 @Component({
   selector: 'app-source-badge',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -32,7 +31,7 @@ export class SourceBadge {
   protected readonly info = computed(() => ETIQUETAS[this.fuente()]);
 }
 
-/** Leyenda con las cuatro fuentes. */
+/** Leyenda con las tres fuentes. */
 @Component({
   selector: 'app-source-legend',
   imports: [SourceBadge],
@@ -40,7 +39,6 @@ export class SourceBadge {
   template: `<div class="leyenda">
     <app-source-badge fuente="real" conTexto />
     <app-source-badge fuente="analisis" conTexto />
-    <app-source-badge fuente="prediccion" conTexto />
     <app-source-badge fuente="nd" conTexto />
   </div>`,
 })

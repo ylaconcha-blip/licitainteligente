@@ -46,7 +46,6 @@ export class LegacyImporter {
     if (this.storage.read<boolean>(StorageKeys.importacionLegada, false)) return;
 
     this.copiarTexto(LegacyKeys.ticketMp, StorageKeys.ticketMp);
-    this.copiarTexto(LegacyKeys.anthropicKey, StorageKeys.anthropicKey);
     this.copiarTexto(LegacyKeys.proxyCompraAgil, StorageKeys.proxyCompraAgil);
     this.copiarTexto(LegacyKeys.empresaActiva, StorageKeys.empresaActiva);
 

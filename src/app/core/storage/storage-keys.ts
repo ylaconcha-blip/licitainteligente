@@ -7,7 +7,6 @@ export const StorageKeys = {
   empresaActiva: 'li2.empresaActiva',
   guardadas: 'li2.guardadas',
   ticketMp: 'li2.ticketMp',
-  anthropicKey: 'li2.anthropicKey',
   cacheDetalle: 'li2.cacheDetalle',
   historialCompraAgil: 'li2.historialCompraAgil',
   proxyCompraAgil: 'li2.proxyCompraAgil',
@@ -16,14 +15,24 @@ export const StorageKeys = {
   importacionLegada: 'li2.importacionLegada',
 } as const;
 
-export type StorageKey = (typeof StorageKeys)[keyof typeof StorageKeys];
+/**
+ * Claves que ya no se usan y se borran al iniciar. La clave de Anthropic dejó de
+ * guardarse en el navegador: ahora vive solo en el servidor (server/.env).
+ */
+export const ClavesObsoletas = {
+  anthropicKey: 'li2.anthropicKey',
+  participaciones: 'li2.participaciones',
+} as const;
+
+export type StorageKey =
+  | (typeof StorageKeys)[keyof typeof StorageKeys]
+  | (typeof ClavesObsoletas)[keyof typeof ClavesObsoletas];
 
 /** Claves de la v10, solo para importar datos una vez. */
 export const LegacyKeys = {
   empresas: 'licit_empresas',
   empresaActiva: 'licit_active_empresa',
   ticketMp: 'licit_mp_ticket',
-  anthropicKey: 'licit_api_key',
   historialCompraAgil: 'ca_cache',
   proxyCompraAgil: 'ca_proxy',
 } as const;

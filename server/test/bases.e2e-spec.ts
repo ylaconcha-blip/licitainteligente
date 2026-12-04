@@ -3,7 +3,7 @@ import { Test } from '@nestjs/testing';
 import { join } from 'node:path';
 import request from 'supertest';
 import { AppModule } from '../src/app.module.js';
-import { AnthropicClient } from '../src/bases/anthropic.client.js';
+import { AnthropicClient } from '../src/ia/anthropic.client.js';
 import { APP_CONFIG, type AppConfig } from '../src/config/app-config.js';
 import { configurarApp } from '../src/configurar-app.js';
 import { fichaEjemplo } from './ficha-ejemplo.js';

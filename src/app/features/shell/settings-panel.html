@@ -21,25 +21,3 @@
     </div>
   </form>
 }
-
-@if (settings.tieneAnthropic() && !editandoKey()) {
-  <div class="setup-bar setup-ok">
-    <span>✓ API key Anthropic activa (solo para funciones 🔵)</span>
-    <button type="button" class="btn btn-sm" (click)="editandoKey.set(true)">Cambiar</button>
-  </div>
-} @else {
-  <form class="setup-bar setup-warn" [formGroup]="formKey" (ngSubmit)="guardarKey()">
-    <label for="anthropic-key">API key de Anthropic (opcional: habilita las predicciones 🔵)</label>
-    <div class="row">
-      <input
-        id="anthropic-key"
-        class="input"
-        type="password"
-        autocomplete="off"
-        formControlName="key"
-        placeholder="sk-ant-…"
-      />
-      <button type="submit" class="btn btn-primary btn-sm">Guardar</button>
-    </div>
-  </form>
-}

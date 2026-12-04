@@ -6,6 +6,7 @@ import { ConfigModule } from './config/config.module.js';
 import { BasesModule } from './bases/bases.module.js';
 import { DatabaseModule } from './database/database.module.js';
 import { GuardadasModule } from './guardadas/guardadas.module.js';
+import { IaModule } from './ia/ia.module.js';
 import { HistorialModule } from './historial/historial.module.js';
 import { IngestaModule } from './ingesta/ingesta.module.js';
 
@@ -25,6 +26,7 @@ function webEstatica(): DynamicModule[] {
     HistorialModule,
     GuardadasModule,
     BasesModule,
+    IaModule,
     ...webEstatica(),
   ],
 })

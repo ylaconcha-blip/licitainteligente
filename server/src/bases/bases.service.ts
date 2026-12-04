@@ -2,7 +2,7 @@ import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { mkdir, readFile, readdir, rename, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { APP_CONFIG, type AppConfig } from '../config/app-config.js';
-import { AnthropicClient, type BloqueContenido } from './anthropic.client.js';
+import { AnthropicClient, type BloqueContenido } from '../ia/anthropic.client.js';
 import { ESQUEMA_FICHA, type Ficha, type Verificacion } from './ficha.js';
 import { LectorDocumentos, type ArchivoSubido, type Documento } from './lector-documentos.js';
 import {

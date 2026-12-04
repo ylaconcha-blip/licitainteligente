@@ -3,7 +3,6 @@ import { InjectionToken } from '@angular/core';
 export interface AppConfig {
   readonly mercadoPublicoUrl: string;
   readonly anthropicUrl: string;
-  readonly anthropicModel: string;
   readonly compraAgilProxyDefault: string;
   /** Días consultados por fecha en el barrido de licitaciones. */
   readonly barridoDias: number;
@@ -24,7 +23,6 @@ export interface AppConfig {
 export const DEFAULT_APP_CONFIG: AppConfig = {
   mercadoPublicoUrl: 'https://api.mercadopublico.cl/servicios/v1/Publico/licitaciones.json',
   anthropicUrl: 'https://api.anthropic.com/v1/messages',
-  anthropicModel: 'claude-haiku-4-5-20251001',
   compraAgilProxyDefault: 'https://compraagil-pro.netlify.app/.netlify/functions',
   barridoDias: 10,
   topLicitaciones: 10,

@@ -21,6 +21,8 @@ export interface AppConfig {
   readonly anthropicKey: string;
   /** Modelo que lee las bases: necesita precisión en tablas y citas. */
   readonly modeloBases: string;
+  /** Modelo para tareas cortas (sugerir keywords). */
+  readonly modeloRapido: string;
 }
 
 export const APP_CONFIG = Symbol('APP_CONFIG');
@@ -44,5 +46,6 @@ export function cargarConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     carpetaExpedientes: resolve(env['LI_EXPEDIENTES'] ?? `${base}/expedientes`),
     anthropicKey: env['ANTHROPIC_API_KEY'] ?? '',
     modeloBases: env['LI_MODELO_BASES'] ?? 'claude-sonnet-5-5',
+    modeloRapido: env['LI_MODELO_RAPIDO'] ?? 'claude-haiku-5-5',
   };
 }

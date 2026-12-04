@@ -66,13 +66,13 @@
     <button
       type="button"
       class="btn btn-sm mt-1"
-      [disabled]="ia.cargando()"
+      [disabled]="generando()"
       (click)="generarKeywords()"
     >
-      {{ ia.cargando() ? 'Generando…' : '✨ Generar keywords con IA' }}
+      {{ generando() ? 'Generando…' : '✨ Sugerir keywords con IA' }}
     </button>
-    @if (ia.error()) {
-      <p class="text-xs notice notice-error mt-1">{{ ia.error() }}</p>
+    @if (errorIa()) {
+      <p class="text-xs notice notice-error mt-1">{{ errorIa() }}</p>
     }
   </div>
 

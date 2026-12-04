@@ -1,16 +1,18 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { APP_CONFIG } from './config/app-config';
-import { StorageKeys } from './storage/storage-keys';
+import { ClavesObsoletas, StorageKeys } from './storage/storage-keys';
 import { StorageService } from './storage/storage.service';
 
-/** Credenciales y URLs que configura el usuario. Se guardan solo en este navegador. */
+/**
+ * Ticket MP y URLs que configura el usuario, guardados en este navegador.
+ * La clave de Anthropic no pasa por aquí: vive solo en el servidor.
+ */
 @Injectable({ providedIn: 'root' })
 export class SettingsStore {
   private readonly storage = inject(StorageService);
   private readonly config = inject(APP_CONFIG);
 
   readonly ticketMp = signal(this.storage.readText(StorageKeys.ticketMp));
-  readonly anthropicKey = signal(this.storage.readText(StorageKeys.anthropicKey));
   readonly proxyCompraAgil = signal(
     this.storage.readText(StorageKeys.proxyCompraAgil) || this.config.compraAgilProxyDefault,
   );
@@ -23,8 +25,11 @@ export class SettingsStore {
       (location.port === '3000' ? '' : this.config.servidorLocalDefault),
   );
 
+  constructor() {
+    for (const clave of Object.values(ClavesObsoletas)) this.storage.remove(clave);
+  }
+
   readonly tieneTicket = computed(() => this.ticketMp().length > 0);
-  readonly tieneAnthropic = computed(() => this.anthropicKey().length > 0);
   readonly ticketEnmascarado = computed(() => {
     const t = this.ticketMp();
     return t ? `${t.slice(0, 8)}…${t.slice(-4)}` : '';
@@ -33,11 +38,6 @@ export class SettingsStore {
   setTicketMp(valor: string): void {
     this.ticketMp.set(valor.trim());
     this.storage.writeText(StorageKeys.ticketMp, valor.trim());
-  }
-
-  setAnthropicKey(valor: string): void {
-    this.anthropicKey.set(valor.trim());
-    this.storage.writeText(StorageKeys.anthropicKey, valor.trim());
   }
 
   setServidorLocal(valor: string): void {
