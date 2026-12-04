@@ -3,6 +3,7 @@ import { ServeStaticModule } from '@nestjs/serve-static';
 import { existsSync } from 'node:fs';
 import { cargarConfig } from './config/app-config.js';
 import { ConfigModule } from './config/config.module.js';
+import { BasesModule } from './bases/bases.module.js';
 import { DatabaseModule } from './database/database.module.js';
 import { GuardadasModule } from './guardadas/guardadas.module.js';
 import { HistorialModule } from './historial/historial.module.js';
@@ -23,6 +24,7 @@ function webEstatica(): DynamicModule[] {
     IngestaModule,
     HistorialModule,
     GuardadasModule,
+    BasesModule,
     ...webEstatica(),
   ],
 })

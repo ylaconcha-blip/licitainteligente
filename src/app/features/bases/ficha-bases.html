@@ -1,0 +1,221 @@
+@let e = expediente();
+@let f = ficha();
+<section class="panel">
+  <div class="row-between">
+    <h3 class="grow">{{ f.identificacion.nombre.valor || e.codigo || 'Licitación sin nombre' }}</h3>
+    <span class="tag tag-gray">{{ e.codigo || 'sin ID' }}</span>
+  </div>
+  <div class="licit-meta">
+    <span>{{ f.identificacion.organismo.valor || '—' }}</span>
+    @if (f.identificacion.unidadCompradora.valor) {
+      <span>{{ f.identificacion.unidadCompradora.valor }}</span>
+    }
+    @if (f.identificacion.tipo.valor) {
+      <span>Tipo {{ f.identificacion.tipo.valor }}</span>
+    }
+  </div>
+
+  <div class="grid-3 mt-1">
+    <div>
+      <div class="metric-label">Presupuesto</div>
+      <div class="bold">
+        {{ f.presupuesto.total.valor !== null ? (f.presupuesto.total.valor | clp) : '—' }}
+      </div>
+      <div class="text-xs muted">
+        Impuestos incluidos: {{ f.presupuesto.incluyeImpuestos.valor ?? 'no aparece' }}
+      </div>
+      <app-fuente [fuente]="f.presupuesto.total" />
+    </div>
+    <div>
+      <div class="metric-label">Techo neto (sin IVA)</div>
+      <div class="bold">{{ e.techoNeto !== null ? (e.techoNeto | clp) : '—' }}</div>
+      <div class="text-xs faint">Calculado por la app</div>
+    </div>
+    <div>
+      <div class="metric-label">Adjudicación</div>
+      <div class="bold">{{ f.adjudicacion.modalidad.valor ?? 'no aparece' }}</div>
+      <div class="text-xs muted">
+        Ofertas parciales: {{ f.adjudicacion.ofertasParciales.valor ?? 'no aparece' }}
+      </div>
+      <app-fuente [fuente]="f.adjudicacion.modalidad" />
+    </div>
+  </div>
+  @if (f.presupuesto.lineas.length) {
+    <table class="tabla mt-1">
+      <thead>
+        <tr>
+          <th>Línea</th>
+          <th class="num">Monto</th>
+          <th>Fuente</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (l of f.presupuesto.lineas; track $index) {
+          <tr>
+            <td>{{ l.linea }}</td>
+            <td class="num">{{ l.monto !== null ? (l.monto | clp) : '—' }}</td>
+            <td><app-fuente [fuente]="l" /></td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</section>
+
+@if (alertas().length) {
+  <section class="panel">
+    <h4 class="sec-title">Revisar</h4>
+    @for (v of alertas(); track $index) {
+      <div class="notice mb-1" [class]="v.nivel === 'alerta' ? 'notice-warn' : 'notice-info'">
+        {{ v.mensaje }}
+      </div>
+    }
+    @for (v of correctas(); track $index) {
+      <div class="text-xs ok-text">✓ {{ v.mensaje }}</div>
+    }
+  </section>
+}
+
+@if (f.alertasForo.length) {
+  <section class="panel">
+    <h4 class="sec-title">Preguntas para el foro ({{ f.alertasForo.length }})</h4>
+    @for (a of f.alertasForo; track $index; let i = $index) {
+      <div class="alerta-foro">
+        <div class="row-between">
+          <b class="grow">{{ a.pregunta }}</b>
+          <button type="button" class="btn btn-sm" (click)="copiar(a.pregunta, i)">
+            {{ copiada() === i ? 'Copiada ✓' : 'Copiar' }}
+          </button>
+        </div>
+        <div class="text-xs muted">{{ a.motivo }}</div>
+        @for (fu of a.fuentes; track $index) {
+          <app-fuente [fuente]="fu" />
+        }
+      </div>
+    }
+  </section>
+}
+
+<section class="panel">
+  <h4 class="sec-title">
+    Criterios de evaluación
+    <span class="muted">· suman {{ pesoTotal() | number: '1.0-1' }}%</span>
+  </h4>
+  <table class="tabla">
+    <thead>
+      <tr>
+        <th>Criterio</th>
+        <th class="num">Peso</th>
+        <th>Fórmula o tabla</th>
+        <th>Fuente</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (c of f.criterios; track $index) {
+        <tr>
+          <td>
+            {{ c.nombre }}
+            @if (c.documentos.length) {
+              <div class="text-xs faint">{{ c.documentos.join(' · ') }}</div>
+            }
+          </td>
+          <td class="num" [class.risk-text]="c.peso === null">
+            {{ c.peso !== null ? c.peso + '%' : 'sin peso' }}
+          </td>
+          <td class="text-xs">{{ c.formula }}</td>
+          <td><app-fuente [fuente]="c" /></td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</section>
+
+<section class="panel">
+  <h4 class="sec-title">Lo que exigen de tu empresa</h4>
+  <p class="text-xs muted mb-1">
+    La ficha no evalúa si tu empresa lo cumple: eso lo decides tú con tus documentos.
+  </p>
+  <table class="tabla">
+    <thead>
+      <tr>
+        <th>Requisito</th>
+        <th>Efecto</th>
+        <th>Fuente</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (r of f.requisitosEmpresa; track $index) {
+        <tr>
+          <td>{{ r.requisito }}</td>
+          <td class="text-xs">{{ r.efecto }}</td>
+          <td><app-fuente [fuente]="r" /></td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="3" class="muted">No se encontraron requisitos.</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</section>
+
+<section class="panel">
+  <h4 class="sec-title">Productos ({{ f.productos.length }})</h4>
+  <table class="tabla">
+    <thead>
+      <tr>
+        <th>Línea</th>
+        <th>Descripción</th>
+        <th class="num">Cantidad</th>
+        <th>Unidad</th>
+        <th>Fuente</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (p of f.productos; track $index) {
+        <tr>
+          <td>{{ p.linea }}</td>
+          <td>
+            {{ p.descripcion }}
+            @if (p.marcaReferencial) {
+              <div class="text-xs faint">Marca referencial: {{ p.marcaReferencial }}</div>
+            }
+          </td>
+          <td class="num" [class.risk-text]="p.cantidad === null">
+            {{ p.cantidad !== null ? (p.cantidad | number) : '—' }}
+          </td>
+          <td>{{ p.unidad }}</td>
+          <td><app-fuente [fuente]="p" /></td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</section>
+
+@for (g of grupos(); track g.titulo) {
+  <section class="panel">
+    <h4 class="sec-title">{{ g.titulo }}</h4>
+    @for (it of g.items; track $index) {
+      <div class="item-ficha">
+        <b>{{ it.titulo }}</b>: {{ it.detalle }}
+        <app-fuente [fuente]="it" />
+      </div>
+    } @empty {
+      <div class="text-sm muted">No aparece en los documentos.</div>
+    }
+  </section>
+}
+
+<p class="text-xs faint">
+  Leído con {{ e.modelo }} el {{ e.creado | date: 'dd MMM yyyy HH:mm' }} ·
+  {{ e.tokens.entrada | number }} tokens de entrada y {{ e.tokens.salida | number }} de salida ·
+  @for (a of e.archivos; track a.nombre; let ultimo = $last) {
+    {{ a.nombre }}
+    @if (a.paginas) {
+      ({{ a.paginas }} págs.{{ a.escaneado ? ', escaneado' : '' }})
+    }
+    {{ ultimo ? '' : ',' }}
+  }
+  · citas: {{ e.verificacion.verificada }} verificadas, {{ e.verificacion['no-encontrada'] }} no
+  encontradas, {{ e.verificacion.escaneado }} en páginas escaneadas.
+</p>

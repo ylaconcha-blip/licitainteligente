@@ -15,6 +15,12 @@ export interface AppConfig {
   readonly memoriaDuckDb: string;
   /** Archivo JSON con las licitaciones y Compras Ágiles guardadas para revisar. */
   readonly archivoGuardadas: string;
+  /** Fichas de bases ya analizadas, una por licitación. */
+  readonly carpetaExpedientes: string;
+  /** Clave de la API de Anthropic. Solo vive en el servidor (archivo .env). */
+  readonly anthropicKey: string;
+  /** Modelo que lee las bases: necesita precisión en tablas y citas. */
+  readonly modeloBases: string;
 }
 
 export const APP_CONFIG = Symbol('APP_CONFIG');
@@ -35,5 +41,8 @@ export function cargarConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
       .filter(Boolean),
     memoriaDuckDb: env['LI_MEMORIA'] ?? '2GB',
     archivoGuardadas: resolve(env['LI_GUARDADAS'] ?? `${base}/guardadas.json`),
+    carpetaExpedientes: resolve(env['LI_EXPEDIENTES'] ?? `${base}/expedientes`),
+    anthropicKey: env['ANTHROPIC_API_KEY'] ?? '',
+    modeloBases: env['LI_MODELO_BASES'] ?? 'claude-sonnet-5-5',
   };
 }

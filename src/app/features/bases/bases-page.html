@@ -1,46 +1,112 @@
-<h3>Analizar bases PDF</h3>
-<p class="text-sm muted mb-2">
-  Extrae el texto en tu navegador y lo analiza con IA (gasta tokens de Anthropic).
-</p>
-<label
-  class="pdf-drop"
-  [class.over]="arrastrando()"
-  (dragover)="$event.preventDefault(); arrastrando.set(true)"
-  (dragleave)="arrastrando.set(false)"
-  (drop)="alSoltar($event)"
->
-  <span class="muted">Clic o arrastra el PDF aquí</span><br />
-  <span class="text-xs faint">PDF · máx. 10 MB</span>
-  <input
-    type="file"
-    accept=".pdf,application/pdf"
-    class="visually-hidden"
-    (change)="alElegir($event)"
-  />
-</label>
-
-@if (extrayendo()) {
-  <app-loading mensaje="Extrayendo texto del PDF…" />
-}
-@if (error()) {
-  <div class="ai-box ai-red">{{ error() }}</div>
-}
-@if (archivo(); as a) {
-  <div class="text-sm bold mb-1">
-    {{ a.nombre }}
-    <span class="muted"
-      >· leídas {{ a.paginasLeidas }} de {{ a.paginasTotales }} páginas ({{
-        a.caracteres
-      }}
-      caracteres)</span
-    >
-  </div>
-  @if (a.recortado) {
+@switch (store.servidor()) {
+  @case ('verificando') {
+    <div class="loading">Conectando con el servidor local…</div>
+  }
+  @case ('sin-servidor') {
     <div class="notice notice-warn">
-      ⚠ El análisis cubre solo las páginas 1 a {{ a.paginasLeidas }}. Lo que esté después no fue
-      leído.
+      El análisis de bases corre en el servidor local y no responde en
+      {{ historial.urlServidor() }}. Levántalo con <code>npm run start:prod</code> en la carpeta
+      <code>server</code>.
+      <button type="button" class="btn btn-sm" (click)="store.verificar()">Reintentar</button>
     </div>
   }
-  <app-source-legend />
+  @case ('sin-clave') {
+    <div class="notice notice-warn">
+      Falta la clave de Anthropic en el servidor. Crea el archivo <code>server/.env</code> con la
+      línea <code>ANTHROPIC_API_KEY=…</code> (hay un ejemplo en <code>server/.env.example</code>) y
+      reinicia el servidor.
+      <button type="button" class="btn btn-sm" (click)="store.verificar()">Reintentar</button>
+    </div>
+  }
 }
-<app-ai-result [cargando]="ia.cargando()" [error]="ia.error()" [texto]="ia.texto()" tono="blue" />
+
+@if (store.expediente(); as e) {
+  <div class="row-between mb-1">
+    <button type="button" class="btn btn-sm" (click)="store.cerrar()">
+      ← Analizar otras bases
+    </button>
+  </div>
+  <app-ficha-bases [expediente]="e" />
+} @else if (store.servidor() !== 'verificando') {
+  <section class="panel">
+    <h3>Ficha de bases</h3>
+    <p class="text-sm muted mb-1">
+      Sube las bases administrativas, técnicas y los anexos (PDF o Excel). Se leen completos,
+      también los escaneados, y cada dato sale con su cita y página. Usa la clave de Anthropic del
+      servidor.
+    </p>
+    <div class="fg">
+      <label for="b-codigo">ID de la licitación (opcional)</label>
+      <input
+        id="b-codigo"
+        placeholder="2467-125-LE26"
+        [value]="store.codigo()"
+        (input)="cambiarCodigo($event)"
+      />
+      <p class="text-xs faint">
+        Con el ID y tu ticket MP se contrastan el monto y los plazos con la ficha de Mercado
+        Público.
+      </p>
+    </div>
+
+    <label
+      class="pdf-drop"
+      [class.over]="arrastrando()"
+      (dragover)="$event.preventDefault(); arrastrando.set(true)"
+      (dragleave)="arrastrando.set(false)"
+      (drop)="alSoltar($event)"
+    >
+      <span class="muted">Clic o arrastra aquí los archivos</span><br />
+      <span class="text-xs faint">PDF o Excel · hasta 8 archivos · 22 MB en total</span>
+      <input
+        type="file"
+        multiple
+        accept=".pdf,.xlsx,application/pdf"
+        class="visually-hidden"
+        (change)="alElegir($event)"
+      />
+    </label>
+
+    @for (a of store.archivos(); track a.name) {
+      <div class="row-between text-sm">
+        <span
+          >{{ a.name }}
+          <span class="faint">· {{ (a.size / 1024 / 1024).toFixed(1) }} MB</span></span
+        >
+        <button type="button" class="btn btn-sm" (click)="store.quitar(a.name)">Quitar</button>
+      </div>
+    }
+    @if (store.error()) {
+      <div class="notice notice-error mt-1">{{ store.error() }}</div>
+    }
+    <div class="row mt-1">
+      <button
+        type="button"
+        class="btn btn-primary"
+        [disabled]="!store.puedeAnalizar()"
+        (click)="store.analizar()"
+      >
+        @if (store.analizando()) {
+          <span class="spinner"></span> Leyendo las bases… (1 a 3 minutos)
+        } @else {
+          Obtener ficha
+        }
+      </button>
+    </div>
+  </section>
+
+  @if (store.lista().length) {
+    <section class="panel">
+      <h4 class="sec-title">Fichas anteriores</h4>
+      @for (x of store.lista(); track x.id) {
+        <div class="row-between text-sm">
+          <span>
+            <b>{{ x.codigo || 'sin ID' }}</b> · {{ x.nombre || '—' }}
+            <span class="faint">· {{ x.creado | date: 'dd MMM HH:mm' }}</span>
+          </span>
+          <button type="button" class="btn btn-sm" (click)="store.abrir(x.id)">Abrir</button>
+        </div>
+      }
+    </section>
+  }
+}

@@ -1,83 +1,55 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
-import { AiRequest } from '../../core/ai/ai-request';
-import { Prompts } from '../../core/ai/prompts';
-import { mensajeDeError } from '../../core/http/errors';
-import { PdfTextExtractor } from '../../core/pdf/pdf-text-extractor';
-import { AiResult } from '../../shared/ui/ai-result';
-import { Loading } from '../../shared/ui/loading';
-import { SourceLegend } from '../../shared/ui/source-badge';
-import { EmpresasStore } from '../../state/empresas.store';
+import { DatePipe } from '@angular/common';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  OnInit,
+  effect,
+  inject,
+  input,
+  signal,
+} from '@angular/core';
+import { BasesStore } from '../../state/bases.store';
+import { HistorialStore } from '../../state/historial.store';
+import { FichaBasesView } from './ficha-bases';
 
-const MAX_BYTES = 10 * 1024 * 1024;
-
+/** Módulo 1: sube las bases y obtén la ficha con citas. Corre en el servidor local. */
 @Component({
   selector: 'app-bases-page',
-  imports: [AiResult, Loading, SourceLegend],
-  providers: [AiRequest],
+  imports: [DatePipe, FichaBasesView],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './bases-page.html',
-  styles: `
-    .pdf-drop.over {
-      border-color: #378add;
-    }
-  `,
 })
-export class BasesPage {
-  private readonly extractor = inject(PdfTextExtractor);
-  private readonly empresas = inject(EmpresasStore);
-  protected readonly ia = inject(AiRequest);
-
+export class BasesPage implements OnInit {
+  protected readonly store = inject(BasesStore);
+  protected readonly historial = inject(HistorialStore);
   protected readonly arrastrando = signal(false);
-  protected readonly extrayendo = signal(false);
-  protected readonly error = signal('');
-  protected readonly archivo = signal<{
-    nombre: string;
-    caracteres: number;
-    paginasLeidas: number;
-    paginasTotales: number;
-    recortado: boolean;
-  } | null>(null);
+  /** ?codigo=… desde el detalle de una licitación. */
+  readonly codigo = input<string>();
+
+  constructor() {
+    effect(() => {
+      const c = this.codigo();
+      if (c) this.store.codigo.set(c);
+    });
+  }
+
+  ngOnInit(): void {
+    void this.store.verificar();
+  }
 
   protected alSoltar(ev: DragEvent): void {
     ev.preventDefault();
     this.arrastrando.set(false);
-    const f = ev.dataTransfer?.files[0];
-    if (f) void this.analizar(f);
+    this.store.agregar([...(ev.dataTransfer?.files ?? [])]);
   }
 
   protected alElegir(ev: Event): void {
-    const f = (ev.target as HTMLInputElement).files?.[0];
-    if (f) void this.analizar(f);
+    const input = ev.target as HTMLInputElement;
+    this.store.agregar([...(input.files ?? [])]);
+    input.value = '';
   }
 
-  private async analizar(f: File): Promise<void> {
-    this.error.set('');
-    this.archivo.set(null);
-    this.ia.limpiar();
-    if (f.size > MAX_BYTES) {
-      this.error.set('El PDF supera 10 MB.');
-      return;
-    }
-    this.extrayendo.set(true);
-    try {
-      const pdf = await this.extractor.extraer(f);
-      if (pdf.texto.length < 50) {
-        throw new Error('No se pudo extraer texto. El PDF puede ser una imagen escaneada.');
-      }
-      this.archivo.set({
-        nombre: f.name,
-        caracteres: pdf.texto.length,
-        paginasLeidas: pdf.paginasLeidas,
-        paginasTotales: pdf.paginasTotales,
-        recortado: pdf.recortado,
-      });
-      this.extrayendo.set(false);
-      const cobertura = `páginas 1 a ${pdf.paginasLeidas} de ${pdf.paginasTotales}`;
-      await this.ia.ejecutar(Prompts.bases(this.empresas.activa(), pdf.texto, cobertura), 600);
-    } catch (e) {
-      this.error.set(`${mensajeDeError(e)}`);
-    } finally {
-      this.extrayendo.set(false);
-    }
+  protected cambiarCodigo(ev: Event): void {
+    this.store.codigo.set((ev.target as HTMLInputElement).value);
   }
 }

@@ -574,6 +574,7 @@ body {
   font-weight: 700;
 }
 .pdf-drop {
+  display: block;
   border: 2px dashed #e0e0d8;
   border-radius: 10px;
   padding: 1.5rem;
@@ -1034,4 +1035,69 @@ a.metric:hover {
 }
 .marca-guardada {
   color: #d68910;
+}
+
+/* Ficha de bases */
+.fuente {
+  font: inherit;
+  font-size: 10px;
+  color: #666;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  display: inline-block;
+}
+.fuente:hover {
+  text-decoration: underline;
+}
+.cita {
+  font-size: 11px;
+  color: #444;
+  border-left: 3px solid #c9c9c2;
+  margin: 0.25rem 0 0.4rem;
+  padding: 0.2rem 0.6rem;
+  background: #fafaf7;
+}
+.risk-text {
+  color: #a32d2d;
+}
+.tabla {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.tabla th,
+.tabla td {
+  text-align: left;
+  vertical-align: top;
+  padding: 0.35rem 0.4rem;
+  border-bottom: 1px solid #ecece7;
+}
+.tabla th {
+  font-size: 10px;
+  color: #888;
+  font-weight: 600;
+}
+.tabla .num {
+  text-align: right;
+  white-space: nowrap;
+}
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0.8rem;
+}
+.alerta-foro {
+  border-left: 3px solid #d68910;
+  padding: 0.4rem 0.7rem;
+  margin-bottom: 0.6rem;
+  background: #fffaf2;
+}
+.item-ficha {
+  font-size: 12px;
+  margin-bottom: 0.4rem;
+}
+.pdf-drop.over {
+  border-color: #378add;
 }

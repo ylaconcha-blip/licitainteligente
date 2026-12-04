@@ -1,5 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { urlLicitacion } from '../../domain/guardada';
 import { LicitacionAnalizada } from '../../domain/licitacion';
 import { ClpPipe } from '../../shared/pipes/clp.pipe';
@@ -11,7 +12,7 @@ import { GuardadasStore } from '../../state/guardadas.store';
 /** Ficha de una licitación: solo datos reales de la API (🟢) o "no disponible" (⚪). */
 @Component({
   selector: 'app-licitacion-detail',
-  imports: [DatePipe, ClpPipe, DataItem, SourceLegend, BotonGuardar],
+  imports: [DatePipe, RouterLink, ClpPipe, DataItem, SourceLegend, BotonGuardar],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './licitacion-detail.html',
 })
