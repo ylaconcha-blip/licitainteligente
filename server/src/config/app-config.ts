@@ -23,6 +23,18 @@ export interface AppConfig {
   readonly modeloBases: string;
   /** Modelo para tareas cortas (sugerir keywords). */
   readonly modeloRapido: string;
+  /**
+   * Acceso con usuario y clave (HTTP Basic). Obligatorio si el servidor escucha fuera
+   * de este equipo: sin clave, cualquiera con la dirección usaría la clave de Anthropic.
+   */
+  readonly acceso: { readonly usuario: string; readonly clave: string } | null;
+}
+
+const LOCALES = new Set(['127.0.0.1', 'localhost', '::1']);
+
+/** ¿El servidor queda expuesto a otros equipos? */
+export function escuchaFuera(config: Pick<AppConfig, 'host'>): boolean {
+  return !LOCALES.has(config.host);
 }
 
 export const APP_CONFIG = Symbol('APP_CONFIG');
@@ -47,5 +59,8 @@ export function cargarConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     anthropicKey: env['ANTHROPIC_API_KEY'] ?? '',
     modeloBases: env['LI_MODELO_BASES'] ?? 'claude-sonnet-5-5',
     modeloRapido: env['LI_MODELO_RAPIDO'] ?? 'claude-haiku-5-5',
+    acceso: env['LI_CLAVE']
+      ? { usuario: env['LI_USUARIO'] || 'licita', clave: env['LI_CLAVE'] }
+      : null,
   };
 }

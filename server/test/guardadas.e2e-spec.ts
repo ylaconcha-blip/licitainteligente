@@ -72,6 +72,17 @@ describe('Guardadas (e2e)', () => {
     expect(existsSync(archivo)).toBe(true);
   });
 
+  it('acepta listas grandes (más de 100 KB)', async () => {
+    const items = Array.from({ length: 400 }, (_, i) =>
+      guardada(`G${i}`, '2026-12-02T10:00:00.000Z', 'nota '.repeat(40)),
+    );
+    const res = await request(app.getHttpServer())
+      .put('/api/guardadas')
+      .send({ items })
+      .expect(200);
+    expect(res.body.length).toBeGreaterThanOrEqual(400);
+  });
+
   it('rechaza datos inválidos', async () => {
     await request(app.getHttpServer())
       .put('/api/guardadas')

@@ -1,0 +1,31 @@
+# Dos servicios: la app (sin puerto público) y Caddy, que pone HTTPS automático delante.
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      - datos:/datos
+    expose:
+      - "3000"
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on:
+      - app
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMINIO: ${DOMINIO:?Define DOMINIO en el archivo .env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  # Historial (Parquet), guardadas y fichas de bases. Sobrevive a actualizaciones.
+  datos:
+  caddy_data:
+  caddy_config:

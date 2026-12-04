@@ -2,6 +2,7 @@
   "name": "licitainteligente",
   "version": "0.11.0-beta",
   "scripts": {
+    "empaquetar": "bash scripts/empaquetar.sh",
     "ng": "ng",
     "start": "ng serve",
     "build": "ng build",

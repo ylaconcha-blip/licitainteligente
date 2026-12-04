@@ -9,4 +9,9 @@ describe('SettingsStore', () => {
     expect(localStorage.getItem('li2.anthropicKey')).toBeNull();
     expect(settings.ticketMp()).toBe('TICKET');
   });
+
+  it('fuera de GitHub Pages usa el mismo origen, sin importar el puerto', () => {
+    localStorage.removeItem('li2.servidorLocal');
+    expect(TestBed.inject(SettingsStore).servidorLocal()).toBe('');
+  });
 });

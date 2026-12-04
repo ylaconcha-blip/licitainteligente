@@ -18,11 +18,14 @@ export class SettingsStore {
   );
 
   /**
-   * URL del servidor local de historial. Vacía = mismo origen (la app servida por el propio servidor).
+   * URL del servidor. Vacía = mismo origen: la app la sirve el propio servidor (tu Mac o
+   * el servidor remoto). Solo GitHub Pages y `ng serve` (puerto 4200) apuntan a otro lado.
    */
   readonly servidorLocal = signal(
     this.storage.readText(StorageKeys.servidorLocal) ||
-      (location.port === '3000' ? '' : this.config.servidorLocalDefault),
+      (location.hostname.endsWith('github.io') || location.port === '4200'
+        ? this.config.servidorLocalDefault
+        : ''),
   );
 
   constructor() {
