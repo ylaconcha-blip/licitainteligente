@@ -127,6 +127,7 @@ export class GuardadasStore {
    * Si ya hay una sincronización en curso, se repite al terminar y se espera la misma.
    */
   sincronizar(): Promise<void> {
+    if (!this.config.conServidor) return Promise.resolve();
     if (this.enCurso) {
       this.sincronizarDeNuevo = true;
       return this.enCurso;

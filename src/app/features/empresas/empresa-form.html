@@ -63,16 +63,18 @@
       SAG) se buscan como palabra exacta. Calzar en el título pesa más que en la descripción o los
       productos.
     </p>
-    <button
-      type="button"
-      class="btn btn-sm mt-1"
-      [disabled]="generando()"
-      (click)="generarKeywords()"
-    >
-      {{ generando() ? 'Generando…' : '✨ Sugerir keywords con IA' }}
-    </button>
-    @if (errorIa()) {
-      <p class="text-xs notice notice-error mt-1">{{ errorIa() }}</p>
+    @if (conServidor) {
+      <button
+        type="button"
+        class="btn btn-sm mt-1"
+        [disabled]="generando()"
+        (click)="generarKeywords()"
+      >
+        {{ generando() ? 'Generando…' : '✨ Sugerir keywords con IA' }}
+      </button>
+      @if (errorIa()) {
+        <p class="text-xs notice notice-error mt-1">{{ errorIa() }}</p>
+      }
     }
   </div>
 

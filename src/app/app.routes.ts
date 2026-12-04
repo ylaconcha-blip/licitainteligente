@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { soloConServidor } from './core/config/solo-con-servidor.guard';
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'top' },
@@ -20,11 +21,13 @@ export const routes: Routes = [
   {
     path: 'bases',
     title: 'Bases PDF',
+    canMatch: [soloConServidor],
     loadComponent: () => import('./features/bases/bases-page').then((m) => m.BasesPage),
   },
   {
     path: 'historial',
     title: 'Historial de compras',
+    canMatch: [soloConServidor],
     loadComponent: () => import('./features/historial/historial-page').then((m) => m.HistorialPage),
   },
   {

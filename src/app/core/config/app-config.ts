@@ -1,8 +1,10 @@
 import { InjectionToken } from '@angular/core';
+import { environment } from '../../../environments/environment';
 
 export interface AppConfig {
+  /** false en la compilación estática: se ocultan Historial, Bases e IA. */
+  readonly conServidor: boolean;
   readonly mercadoPublicoUrl: string;
-  readonly anthropicUrl: string;
   readonly compraAgilProxyDefault: string;
   /** Días consultados por fecha en el barrido de licitaciones. */
   readonly barridoDias: number;
@@ -21,8 +23,8 @@ export interface AppConfig {
 }
 
 export const DEFAULT_APP_CONFIG: AppConfig = {
+  conServidor: environment.conServidor,
   mercadoPublicoUrl: 'https://api.mercadopublico.cl/servicios/v1/Publico/licitaciones.json',
-  anthropicUrl: 'https://api.anthropic.com/v1/messages',
   compraAgilProxyDefault: 'https://compraagil-pro.netlify.app/.netlify/functions',
   barridoDias: 10,
   topLicitaciones: 10,

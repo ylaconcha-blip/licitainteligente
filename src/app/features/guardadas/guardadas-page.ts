@@ -8,6 +8,7 @@ import {
   diasHasta,
   urgencia,
 } from '../../domain/guardada';
+import { APP_CONFIG } from '../../core/config/app-config';
 import { ClpPipe } from '../../shared/pipes/clp.pipe';
 import { GuardadasStore } from '../../state/guardadas.store';
 
@@ -19,6 +20,7 @@ import { GuardadasStore } from '../../state/guardadas.store';
 })
 export class GuardadasPage implements OnInit {
   protected readonly store = inject(GuardadasStore);
+  protected readonly conServidor = inject(APP_CONFIG).conServidor;
   protected readonly estados = Object.entries(ETIQUETAS_ESTADO) as [EstadoGuardada, string][];
 
   ngOnInit(): void {

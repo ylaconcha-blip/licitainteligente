@@ -7,9 +7,11 @@
       [guardada]="guardadas.esGuardada('licitacion', l.codigo)"
       (alternar)="guardadas.alternarLicitacion(l)"
     />
-    <a class="btn btn-sm" routerLink="/bases" [queryParams]="{ codigo: l.codigo }"
-      >Ficha de bases</a
-    >
+    @if (conServidor) {
+      <a class="btn btn-sm" routerLink="/bases" [queryParams]="{ codigo: l.codigo }"
+        >Ficha de bases</a
+      >
+    }
     <a [href]="urlPortal()" target="_blank" rel="noopener" class="text-xs">Ver en portal →</a>
   </div>
   <div class="text-xs muted mb-1">

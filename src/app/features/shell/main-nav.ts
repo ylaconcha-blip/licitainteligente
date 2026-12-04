@@ -1,10 +1,22 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
+import { APP_CONFIG } from '../../core/config/app-config';
 
 interface Pestana {
   readonly ruta: string;
   readonly texto: string;
+  /** Necesita el servidor: no aparece en la compilación estática. */
+  readonly servidor?: true;
 }
+
+const PESTANAS: readonly Pestana[] = [
+  { ruta: '/top', texto: 'Top Licitaciones' },
+  { ruta: '/empresas', texto: 'Mis empresas' },
+  { ruta: '/guardadas', texto: 'Guardadas' },
+  { ruta: '/bases', texto: 'Bases PDF', servidor: true },
+  { ruta: '/compra-agil', texto: 'Compra Ágil' },
+  { ruta: '/historial', texto: 'Historial de compras', servidor: true },
+];
 
 @Component({
   selector: 'app-main-nav',
@@ -25,12 +37,6 @@ interface Pestana {
   `,
 })
 export class MainNav {
-  protected readonly pestanas: readonly Pestana[] = [
-    { ruta: '/top', texto: 'Top Licitaciones' },
-    { ruta: '/empresas', texto: 'Mis empresas' },
-    { ruta: '/guardadas', texto: 'Guardadas' },
-    { ruta: '/bases', texto: 'Bases PDF' },
-    { ruta: '/compra-agil', texto: 'Compra Ágil' },
-    { ruta: '/historial', texto: 'Historial de compras' },
-  ];
+  private readonly conServidor = inject(APP_CONFIG).conServidor;
+  protected readonly pestanas = PESTANAS.filter((p) => this.conServidor || !p.servidor);
 }

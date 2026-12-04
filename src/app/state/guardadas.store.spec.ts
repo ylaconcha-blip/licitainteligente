@@ -114,4 +114,17 @@ describe('GuardadasStore', () => {
     expect(g.cambios.some((c) => c.includes('cierre'))).toBe(true);
     expect(g.cambios.some((c) => c.includes('Publicada → Suspendida'))).toBe(true);
   });
+
+  it('en la compilación estática no intenta sincronizar', async () => {
+    TestBed.overrideProvider(APP_CONFIG, {
+      useValue: { ...DEFAULT_APP_CONFIG, conServidor: false, pausaDetalleMs: 0 },
+    });
+    servidor.disponible = true;
+    await iniciar();
+    store.alternarLicitacion(lic);
+    await store.sincronizar();
+    expect(store.esGuardada('licitacion', 'L1')).toBe(true);
+    expect(servidor.datos).toEqual([]);
+    expect(store.sincronizacion()).toBe('navegador');
+  });
 });

@@ -8,8 +8,12 @@
         <span class="spinner"></span> Sincronizando con el servidor…
       }
       @default {
-        ⚪ Guardadas solo en este navegador: el servidor local no responde. Se sincronizan al
-        volver.
+        @if (conServidor) {
+          ⚪ Guardadas solo en este navegador: el servidor local no responde. Se sincronizan al
+          volver.
+        } @else {
+          ⚪ Guardadas en este navegador. Si borras los datos del navegador, se pierden.
+        }
       }
     }
   </div>

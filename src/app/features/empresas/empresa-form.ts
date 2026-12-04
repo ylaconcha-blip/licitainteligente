@@ -9,6 +9,7 @@ import {
 } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
+import { APP_CONFIG } from '../../core/config/app-config';
 import { mensajeDeError } from '../../core/http/errors';
 import { IaApi } from '../../data-access/ia.api';
 import { EMPRESA_COLORES, Empresa, RUBROS } from '../../domain/empresa';
@@ -26,6 +27,7 @@ export type DatosEmpresa = Omit<Empresa, 'id'>;
 export class EmpresaForm implements OnInit {
   private readonly fb = inject(FormBuilder).nonNullable;
   private readonly iaApi = inject(IaApi);
+  protected readonly conServidor = inject(APP_CONFIG).conServidor;
   protected readonly generando = signal(false);
   protected readonly errorIa = signal('');
 

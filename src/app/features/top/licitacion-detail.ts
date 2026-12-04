@@ -1,6 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { APP_CONFIG } from '../../core/config/app-config';
 import { urlLicitacion } from '../../domain/guardada';
 import { LicitacionAnalizada } from '../../domain/licitacion';
 import { ClpPipe } from '../../shared/pipes/clp.pipe';
@@ -18,6 +19,7 @@ import { GuardadasStore } from '../../state/guardadas.store';
 })
 export class LicitacionDetail {
   protected readonly guardadas = inject(GuardadasStore);
+  protected readonly conServidor = inject(APP_CONFIG).conServidor;
   readonly licitacion = input.required<LicitacionAnalizada>();
 
   protected readonly urlPortal = computed(() => urlLicitacion(this.licitacion().codigo));
