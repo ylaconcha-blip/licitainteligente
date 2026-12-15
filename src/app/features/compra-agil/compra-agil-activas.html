@@ -28,6 +28,7 @@
     ↻ Barrer Compra Ágil
   </button>
 </div>
+<app-vista-ficha />
 
 @if (store.barriendo()) {
   <app-loading mensaje="Barriendo Compra Ágil abierta…" />
@@ -47,53 +48,83 @@
       }
     </div>
   }
-  @for (ca of store.visibles(); track ca.codigo; let i = $index) {
-    <button
-      type="button"
-      class="licit-card"
-      [class.selected]="seleccion()?.compra?.codigo === ca.codigo"
-      (click)="seleccionar(ca)"
-    >
-      <div class="licit-header">
-        <div class="licit-title">
-          @if (guardadas.esGuardada('compra-agil', ca.codigo)) {
-            <span class="marca-guardada" title="Guardada">★</span>
-          }
-          {{ i + 1 }}. {{ ca.nombre || 'Sin nombre' }}
-        </div>
-        <span class="score-badge" [class]="claseScore(ca.score)">{{ ca.score }}%</span>
-      </div>
-      <div class="licit-meta">
-        <span>{{ ca.organismo || '—' }}</span>
-        <span>Cierre: {{ ca.fechaCierre ? (ca.fechaCierre | date: 'dd MMM HH:mm') : '—' }}</span>
-        <span>{{ ca.montoDisponible | clp }}</span>
-        <span class="faint">ID: {{ ca.codigo }}</span>
-      </div>
-      <div class="row">
-        <span class="tag tag-gray">{{
-          ca.ofertasRecibidas > 0 ? ca.ofertasRecibidas + ' oferta(s)' : 'sin ofertas'
-        }}</span>
-        <span class="tag tag-gray">{{ ca.region || '—' }}</span>
-      </div>
-      <app-score-bar [valor]="ca.score" />
-    </button>
-  } @empty {
-    @if (store.infoBarrido() && !store.infoBarrido()?.error) {
-      <div class="loading">
-        {{
-          store.soloRelevantes() && !store.filtroTexto()
-            ? 'Ninguna coincide con las keywords de la empresa. Cambia a «Todas».'
-            : 'Sin resultados.'
-        }}
-      </div>
+  <div class="maestro-detalle" [class.lateral]="lateral()">
+    <div class="maestro">
+      @for (ca of store.visibles(); track ca.codigo; let i = $index) {
+        <button
+          type="button"
+          class="licit-card"
+          [id]="'compra-agil-' + ca.codigo"
+          [class.selected]="seleccion()?.compra?.codigo === ca.codigo"
+          [attr.aria-expanded]="seleccion()?.compra?.codigo === ca.codigo"
+          (click)="seleccionar(ca)"
+        >
+          <div class="licit-header">
+            <div class="licit-title">
+              @if (guardadas.esGuardada('compra-agil', ca.codigo)) {
+                <span class="marca-guardada" title="Guardada">★</span>
+              }
+              {{ i + 1 }}. {{ ca.nombre || 'Sin nombre' }}
+            </div>
+            <span class="score-badge" [class]="claseScore(ca.score)">{{ ca.score }}%</span>
+          </div>
+          <div class="licit-meta">
+            <span>{{ ca.organismo || '—' }}</span>
+            <span
+              >Cierre: {{ ca.fechaCierre ? (ca.fechaCierre | date: 'dd MMM HH:mm') : '—' }}</span
+            >
+            <span>{{ ca.montoDisponible | clp }}</span>
+            <span class="faint">ID: {{ ca.codigo }}</span>
+          </div>
+          <div class="row">
+            <span class="tag tag-gray">{{
+              ca.ofertasRecibidas > 0 ? ca.ofertasRecibidas + ' oferta(s)' : 'sin ofertas'
+            }}</span>
+            <span class="tag tag-gray">{{ ca.region || '—' }}</span>
+          </div>
+          <app-score-bar [valor]="ca.score" />
+        </button>
+        @if (!lateral() && seleccion()?.compra?.codigo === ca.codigo) {
+          <ng-container *ngTemplateOutlet="ficha" />
+        }
+      } @empty {
+        @if (store.infoBarrido() && !store.infoBarrido()?.error) {
+          <div class="loading">
+            {{
+              store.soloRelevantes() && !store.filtroTexto()
+                ? 'Ninguna coincide con las keywords de la empresa. Cambia a «Todas».'
+                : 'Sin resultados.'
+            }}
+          </div>
+        }
+      }
+    </div>
+    @if (lateral()) {
+      <aside class="detalle-lateral" aria-label="Ficha de la compra ágil">
+        @if (seleccion()) {
+          <ng-container *ngTemplateOutlet="ficha" />
+        } @else {
+          <div class="detalle-vacio">
+            Elige una compra de la lista para ver su ficha aquí.<br />
+            <span class="faint">Con una abierta, ↑ ↓ pasan a la anterior o la siguiente.</span>
+          </div>
+        }
+      </aside>
     }
-  }
+  </div>
+}
 
+<ng-template #ficha>
   @if (seleccion(); as sel) {
     @if (sel.cargando) {
       <app-loading mensaje="Cargando detalle…" />
     } @else {
-      <app-compra-agil-detalle [compra]="sel.compra" [detalle]="sel.detalle" />
+      <app-compra-agil-detalle
+        [class.detalle-en-lista]="!lateral()"
+        [compra]="sel.compra"
+        [detalle]="sel.detalle"
+        (cerrar)="cerrar()"
+      />
     }
   }
-}
+</ng-template>

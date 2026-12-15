@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input, output } from '@angular/core';
 import { CompraAgil, CompraAgilDetalle } from '../../domain/compra-agil';
 import { URL_PORTAL_COMPRA_AGIL } from '../../domain/guardada';
 import { ClpPipe } from '../../shared/pipes/clp.pipe';
@@ -14,7 +14,7 @@ import { GuardadasStore } from '../../state/guardadas.store';
   template: `
     @let ca = compra();
     @let d = detalle();
-    <article class="panel mt-2">
+    <article class="panel">
       <div class="row-between mb-1">
         <h3 class="grow">{{ ca.nombre }}</h3>
         <app-boton-guardar
@@ -24,6 +24,14 @@ import { GuardadasStore } from '../../state/guardadas.store';
         <a [href]="urlPortal" target="_blank" rel="noopener" class="text-xs"
           >Portal Compra Ágil →</a
         >
+        <button
+          type="button"
+          class="btn btn-sm"
+          aria-label="Cerrar detalle"
+          (click)="cerrar.emit()"
+        >
+          ✕
+        </button>
       </div>
       <div class="text-xs muted mb-1">
         ID: <b>{{ ca.codigo }}</b>
@@ -136,4 +144,5 @@ export class CompraAgilDetalleView {
   protected readonly urlPortal = URL_PORTAL_COMPRA_AGIL;
   readonly compra = input.required<CompraAgil>();
   readonly detalle = input<CompraAgilDetalle | null>(null);
+  readonly cerrar = output<void>();
 }

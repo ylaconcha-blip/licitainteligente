@@ -66,21 +66,7 @@
         </button>
       }
     </div>
-    @if (pantallaAncha()) {
-      <div class="filters" role="group" aria-label="Dónde abrir la ficha">
-        @for (v of vistas; track v.valor) {
-          <button
-            type="button"
-            class="chip"
-            [class.active]="settings.vistaFicha() === v.valor"
-            [attr.aria-pressed]="settings.vistaFicha() === v.valor"
-            (click)="settings.setVistaFicha(v.valor)"
-          >
-            {{ v.texto }}
-          </button>
-        }
-      </div>
-    }
+    <app-vista-ficha />
   </div>
 
   @if (store.estado() === 'en-vivo' && store.sinDetalle() > 0) {
