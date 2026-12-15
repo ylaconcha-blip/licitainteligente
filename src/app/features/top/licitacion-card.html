@@ -3,6 +3,7 @@
   type="button"
   class="licit-card"
   [class.selected]="seleccionada()"
+  [attr.aria-expanded]="seleccionada()"
   [class.risk-flagged]="marcada()"
   (click)="seleccionar.emit(l.codigo)"
 >

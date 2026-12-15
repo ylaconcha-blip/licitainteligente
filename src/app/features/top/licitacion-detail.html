@@ -1,6 +1,6 @@
 @let l = licitacion();
 @let d = l.detalle;
-<article class="panel mt-2">
+<article class="panel">
   <div class="row-between mb-1">
     <h3 class="grow">{{ l.nombre || 'Sin nombre' }}</h3>
     <app-boton-guardar
@@ -13,6 +13,9 @@
       >
     }
     <a [href]="urlPortal()" target="_blank" rel="noopener" class="text-xs">Ver en portal →</a>
+    <button type="button" class="btn btn-sm" aria-label="Cerrar detalle" (click)="cerrar.emit()">
+      ✕
+    </button>
   </div>
   <div class="text-xs muted mb-1">
     ID: <b>{{ l.codigo }}</b> · Organismo: <b>{{ l.organismo || '—' }}</b>

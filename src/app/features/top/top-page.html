@@ -111,10 +111,13 @@
         [guardada]="guardadas.esGuardada('licitacion', l.codigo)"
         (seleccionar)="store.seleccionar($event)"
       />
+      @if (store.seleccionada()?.codigo === l.codigo) {
+        <app-licitacion-detail
+          class="detalle-en-lista"
+          [licitacion]="l"
+          (cerrar)="store.cerrar()"
+        />
+      }
     }
-  }
-
-  @if (store.seleccionada(); as sel) {
-    <app-licitacion-detail [licitacion]="sel" />
   }
 }

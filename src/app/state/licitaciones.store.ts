@@ -44,6 +44,11 @@ export class LicitacionesStore {
   private readonly _resumen = signal<ResumenBarrido | null>(null);
   private readonly _aviso = signal('');
   private readonly _seleccionado = signal<string | null>(null);
+  /**
+   * Orden de la lista en el momento de abrir una licitación. Mientras esté abierta, el detalle
+   * que llega puede cambiar su puntaje, pero la lista no se reordena ni la saca de vista.
+   */
+  private readonly _congelada = signal<{ clave: string; codigos: readonly string[] } | null>(null);
   private readonly _cargandoDetalle = signal(false);
   private readonly _avisoDetalle = signal('');
 
@@ -74,10 +79,18 @@ export class LicitacionesStore {
       : lista;
   });
 
-  /** Lo que se muestra: el Top N de afines o todas. */
-  readonly visibles = computed(() =>
+  /** Top N de afines o todas, según el puntaje actual. */
+  private readonly ranking = computed(() =>
     this.modo() === 'todas' ? this.filtradas() : this.filtradas().slice(0, this.modo() as number),
   );
+
+  /** Lo que se muestra: el ranking, o su orden congelado mientras hay una licitación abierta. */
+  readonly visibles = computed<readonly LicitacionAnalizada[]>(() => {
+    const congelada = this._congelada();
+    if (!congelada || congelada.clave !== this.claveVista()) return this.ranking();
+    const porCodigo = new Map(this.analizadas().map((l) => [l.codigo, l]));
+    return congelada.codigos.flatMap((c) => porCodigo.get(c) ?? []);
+  });
 
   readonly sinDetalle = computed(() => this.afines().filter((l) => !l.detalle).length);
   readonly seleccionada = computed(
@@ -111,7 +124,7 @@ export class LicitacionesStore {
     if (this._estado() === 'barriendo') return;
     this._estado.set('barriendo');
     this._aviso.set('');
-    this._seleccionado.set(null);
+    this.cerrar();
     this._resumen.set(null);
 
     const dias = this.config.barridoDias;
@@ -255,8 +268,17 @@ export class LicitacionesStore {
     }
   }
 
-  /** Selecciona una licitación y trae su detalle si falta. */
+  /**
+   * Abre una licitación (o la cierra si ya estaba abierta) y trae su detalle si falta. Al abrir
+   * congela el orden de la lista para que no salte cuando el detalle cambie el puntaje.
+   */
   async seleccionar(codigo: string): Promise<void> {
+    if (this._seleccionado() === codigo) {
+      this.cerrar();
+      return;
+    }
+    const vista = this.visibles();
+    this._congelada.set({ clave: this.claveVista(), codigos: vista.map((l) => l.codigo) });
     this._seleccionado.set(codigo);
     const l = this._licitaciones().find((x) => x.codigo === codigo);
     if (!l || l.detalle || this._estado() === 'demo') return;
@@ -266,6 +288,17 @@ export class LicitacionesStore {
     } catch {
       /* el detalle queda como no disponible */
     }
+  }
+
+  /** Cierra la licitación abierta y deja que la lista vuelva a ordenarse por puntaje. */
+  cerrar(): void {
+    this._seleccionado.set(null);
+    this._congelada.set(null);
+  }
+
+  /** Lo que define una vista: empresa, filtro y cuántas mostrar. Si cambia, se descongela. */
+  private claveVista(): string {
+    return `${this.empresas.activa().id}|${this.filtro()}|${this.modo()}`;
   }
 
   private reemplazar(l: Licitacion): void {

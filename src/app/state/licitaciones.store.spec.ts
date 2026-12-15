@@ -127,4 +127,27 @@ describe('LicitacionesStore', () => {
     expect(store.resumen()?.avisoDetalles).toContain('429');
     expect(store.afines().length).toBe(2);
   });
+
+  it('abrir una licitación no la saca de la lista aunque el detalle cambie su puntaje', async () => {
+    api.porFechaRespuestas.set(
+      0,
+      Array.from({ length: 12 }, (_, i) => lic(`V${i}`, `Video institucional ${i}`)),
+    );
+    await store.barrer();
+    const antes = store.visibles().map((l) => l.codigo);
+    expect(antes).toHaveLength(10);
+
+    const elegida = antes[4]!;
+    api.detalles.set(elegida, {
+      ...lic(elegida, 'Video institucional'),
+      Descripcion: 'Instalación de videovigilancia',
+    });
+    await store.seleccionar(elegida);
+
+    expect(store.seleccionada()?.excluidaPor).toBe('videovigilancia');
+    expect(store.visibles().map((l) => l.codigo)).toEqual(antes);
+
+    store.cerrar();
+    expect(store.visibles().map((l) => l.codigo)).not.toContain(elegida);
+  });
 });
