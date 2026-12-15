@@ -32,6 +32,13 @@ describe('texto', () => {
     expect(calza('protección personal', 'Elementos de protección personal')).toBe(true);
   });
 
+  it('no confunde una palabra con otra más larga que la contiene', () => {
+    expect(calza('audio', 'Cápsulas audiovisuales')).toBe(false);
+    expect(calza('video', 'Sistema de videovigilancia')).toBe(false);
+    expect(calza('proyector', 'Proyecto de mejoramiento')).toBe(false);
+    expect(calza('capacitación', 'Capacitaciones en terreno')).toBe(true);
+  });
+
   it('las palabras cortas se buscan exactas', () => {
     expect(calza('EPP', 'Adquisición de EPP')).toBe(true);
     expect(calza('ti', 'Adquisición de tintas')).toBe(false);

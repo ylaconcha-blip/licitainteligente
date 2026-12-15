@@ -20,7 +20,7 @@ describe('LegacyImporter', () => {
     expect(empresas[0]).toMatchObject({
       nombre: 'OUTRO S.A.C.',
       experienciaAnios: 7,
-      keywords: 'video',
+      conceptos: [{ nombre: 'Keywords anteriores', prioridad: 'media', terminos: 'video' }],
     });
     expect(localStorage.getItem(StorageKeys.ticketMp)).toBe('TICKET');
     // No toca las claves antiguas

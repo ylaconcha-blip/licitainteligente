@@ -50,13 +50,22 @@
         </button>
       }
     </div>
-    <label class="text-xs muted"
-      >Mostrar
-      <select class="select" [value]="store.modo()" (change)="cambiarModo($event)">
-        <option value="top">Top {{ config.topLicitaciones }} por afinidad</option>
-        <option value="todas">Todas las vigentes (incluye sin afinidad y excluidas)</option>
-      </select>
-    </label>
+    <div class="filters" role="group" aria-label="Cuántas mostrar">
+      @for (m of opcionesTop; track m) {
+        <button
+          type="button"
+          class="chip"
+          [class.active]="store.modo() === m"
+          [attr.aria-pressed]="store.modo() === m"
+          [title]="
+            m === 'todas' ? 'Todas las vigentes, incluidas las sin afinidad y las excluidas' : ''
+          "
+          (click)="store.modo.set(m)"
+        >
+          {{ m === 'todas' ? 'Todas' : 'Mejores ' + m }}
+        </button>
+      }
+    </div>
   </div>
 
   @if (store.estado() === 'en-vivo' && store.sinDetalle() > 0) {
@@ -78,16 +87,20 @@
 
   @if (!store.visibles().length) {
     <div class="loading">
-      @if (store.modo() === 'top' && store.analizadas().length) {
-        Ninguna licitación vigente calza con el perfil. Revisa las keywords en Mis empresas o mira
-        "Todas las vigentes".
+      @if (store.modo() !== 'todas' && store.analizadas().length) {
+        Ninguna licitación vigente calza con el mapa de búsqueda. Revisa los conceptos en Mis
+        empresas o mira "Todas las vigentes".
       } @else {
         Sin licitaciones para este filtro.
       }
     </div>
   } @else {
     <h4 class="sec-title">
-      {{ store.modo() === 'top' ? 'Top ' + config.topLicitaciones + ' por afinidad' : 'Todas' }}
+      {{
+        store.modo() === 'todas'
+          ? 'Todas las vigentes'
+          : 'Mejores ' + store.modo() + ' por afinidad'
+      }}
       <span class="muted">· {{ store.visibles().length }} de {{ store.filtradas().length }}</span>
     </h4>
     @for (l of store.visibles(); track l.codigo; let i = $index) {

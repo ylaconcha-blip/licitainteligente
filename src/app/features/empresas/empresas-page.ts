@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { EMPRESA_COLORES, Empresa } from '../../domain/empresa';
-import { SubrubroCatalogo } from '../../domain/subrubros';
 import { MillonesPipe } from '../../shared/pipes/millones.pipe';
 import { EmpresasStore } from '../../state/empresas.store';
 import { DatosEmpresa, EmpresaForm } from './empresa-form';
@@ -21,11 +20,6 @@ export class EmpresasPage {
 
   protected colorSugerido(): string {
     return EMPRESA_COLORES[this.store.empresas().length % EMPRESA_COLORES.length]!;
-  }
-
-  protected subrubro(id: string): { label: string; tono: string } {
-    const s = SubrubroCatalogo.porId(id);
-    return s ? { label: s.label, tono: s.tono } : { label: id, tono: 'blue' };
   }
 
   protected guardar(datos: DatosEmpresa): void {

@@ -36,47 +36,79 @@
     </div>
   </div>
 
-  <div class="fg">
-    <span class="sec-title">Subrubros</span>
-    <div role="group" aria-label="Subrubros">
-      @for (s of subrubros; track s.id) {
-        <button
-          type="button"
-          class="subrubro-tag"
-          [class]="s.tono"
-          [attr.aria-pressed]="seleccionados().has(s.id)"
-          [class.selected-tag]="seleccionados().has(s.id)"
-          (click)="alternarSubrubro(s.id)"
-        >
-          {{ s.label }}
-        </button>
+  <fieldset class="fg mapa">
+    <legend class="sec-title">Mapa de búsqueda</legend>
+    <p class="text-xs faint mb-1">
+      Cada concepto es algo que hace la empresa y suma una sola vez, por mucho que calcen varios de
+      sus términos. La prioridad decide cuánto pesa: un concepto alto en el título suma 40, uno
+      medio 25 y uno bajo 12 (la mitad si solo calza en la descripción o los productos). Los
+      términos se buscan sin importar tildes, mayúsculas ni plural; en una frase deben aparecer
+      todas sus palabras.
+    </p>
+    <div formArrayName="conceptos">
+      @for (grupo of conceptos.controls; track grupo; let i = $index) {
+        <div class="concepto" [formGroupName]="i">
+          <div class="concepto-cabecera">
+            <input
+              class="grow"
+              formControlName="nombre"
+              placeholder="Nombre del concepto"
+              [attr.aria-label]="'Nombre del concepto ' + (i + 1)"
+            />
+            <select
+              formControlName="prioridad"
+              [attr.aria-label]="'Prioridad del concepto ' + (i + 1)"
+            >
+              @for (p of prioridades; track p.id) {
+                <option [value]="p.id">{{ p.texto }}</option>
+              }
+            </select>
+            <button type="button" class="btn btn-sm" (click)="quitar(i)">Quitar</button>
+          </div>
+          <textarea
+            rows="2"
+            formControlName="terminos"
+            placeholder="términos separados por coma"
+            [attr.aria-label]="'Términos del concepto ' + (i + 1)"
+          ></textarea>
+          @if (conServidor) {
+            <button
+              type="button"
+              class="btn btn-sm concepto-ia"
+              [disabled]="sugiriendo() !== null"
+              (click)="sugerirTerminos(i)"
+            >
+              {{ sugiriendo() === i ? 'Buscando términos…' : '✨ Sugerir más términos' }}
+            </button>
+          }
+          @if (grupo.invalid && grupo.touched) {
+            <p class="text-xs notice notice-error">Cada concepto necesita nombre y términos.</p>
+          }
+        </div>
+      } @empty {
+        <p class="text-sm muted">Sin conceptos: agrega del tesauro o crea uno.</p>
       }
     </div>
-  </div>
-
-  <div class="fg">
-    <label for="e-kw">Keywords (separadas por coma)</label>
-    <textarea id="e-kw" rows="3" formControlName="keywords"></textarea>
-    <p class="text-xs faint">
-      Da lo mismo con o sin tilde, mayúsculas o plural ("ferretería" encuentra "FERRETERIA"). En una
-      frase deben aparecer todas sus palabras, en cualquier orden. Las de 3 letras o menos (EPP,
-      SAG) se buscan como palabra exacta. Calzar en el título pesa más que en la descripción o los
-      productos.
-    </p>
-    @if (conServidor) {
-      <button
-        type="button"
-        class="btn btn-sm mt-1"
-        [disabled]="generando()"
-        (click)="generarKeywords()"
-      >
-        {{ generando() ? 'Generando…' : '✨ Sugerir keywords con IA' }}
-      </button>
-      @if (errorIa()) {
-        <p class="text-xs notice notice-error mt-1">{{ errorIa() }}</p>
-      }
+    @if (errorIa()) {
+      <p class="text-xs notice notice-error mt-1">{{ errorIa() }}</p>
     }
-  </div>
+    <div class="concepto-agregar mt-1">
+      <select (change)="agregarDelTesauro($event)" aria-label="Agregar del tesauro">
+        <option value="">+ Agregar del tesauro…</option>
+        @for (g of tesauro; track g.nombre) {
+          <optgroup [label]="g.nombre">
+            <option [value]="g.nombre + '::*'">Todo el grupo «{{ g.nombre }}»</option>
+            @for (c of g.conceptos; track c.nombre) {
+              <option [value]="g.nombre + '::' + c.nombre" [disabled]="tieneConcepto(c.nombre)">
+                {{ c.nombre }}
+              </option>
+            }
+          </optgroup>
+        }
+      </select>
+      <button type="button" class="btn btn-sm" (click)="agregarVacio()">+ Concepto propio</button>
+    </div>
+  </fieldset>
 
   <div class="fg">
     <label for="e-excl">Excluir si aparece (separadas por coma)</label>
@@ -87,8 +119,7 @@
       placeholder="obra civil, arriendo, mantención de áreas verdes"
     ></textarea>
     <p class="text-xs faint">
-      Saca la licitación del Top aunque calce con las keywords. Se busca en el título y la
-      descripción.
+      Saca la licitación del Top aunque calce con el mapa. Se busca en el título y la descripción.
     </p>
   </div>
 

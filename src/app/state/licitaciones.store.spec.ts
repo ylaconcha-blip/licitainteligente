@@ -92,7 +92,12 @@ describe('LicitacionesStore', () => {
     expect(api.llamadasDetalle).toBe(1);
     expect(store.resumen()?.detallesLeidos).toBe(1);
     const d1 = store.visibles().find((l) => l.codigo === 'D1');
-    expect(d1?.motivos.some((m) => m.startsWith('Descripción/productos'))).toBe(true);
+    expect(d1?.conceptos).toEqual([
+      'Producción audiovisual',
+      'Fotografía',
+      'Difusión y comunicaciones',
+    ]);
+    expect(d1?.motivos[1]).toMatch(/^Fotografía \(descripción\/productos\)/);
   });
 
   it('sin ticket usa datos de demostración', async () => {

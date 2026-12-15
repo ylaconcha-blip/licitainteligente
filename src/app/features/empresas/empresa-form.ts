@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -7,17 +8,31 @@ import {
   output,
   signal,
 } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { HttpErrorResponse } from '@angular/common/http';
+import {
+  FormArray,
+  FormBuilder,
+  FormControl,
+  FormGroup,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
 import { APP_CONFIG } from '../../core/config/app-config';
 import { mensajeDeError } from '../../core/http/errors';
 import { IaApi } from '../../data-access/ia.api';
 import { EMPRESA_COLORES, Empresa, RUBROS } from '../../domain/empresa';
-import { SubrubroCatalogo } from '../../domain/subrubros';
+import { Concepto, PRIORIDADES, Prioridad } from '../../domain/mapa-busqueda';
+import { Termino } from '../../domain/texto';
+import { TESAURO } from '../../domain/tesauro';
 
 export type DatosEmpresa = Omit<Empresa, 'id'>;
 
-/** Formulario de alta/edición de empresa. */
+type GrupoConcepto = FormGroup<{
+  nombre: FormControl<string>;
+  prioridad: FormControl<Prioridad>;
+  terminos: FormControl<string>;
+}>;
+
+/** Formulario de alta/edición de empresa, con su mapa de búsqueda por conceptos. */
 @Component({
   selector: 'app-empresa-form',
   imports: [ReactiveFormsModule],
@@ -28,7 +43,8 @@ export class EmpresaForm implements OnInit {
   private readonly fb = inject(FormBuilder).nonNullable;
   private readonly iaApi = inject(IaApi);
   protected readonly conServidor = inject(APP_CONFIG).conServidor;
-  protected readonly generando = signal(false);
+  /** Índice del concepto cuyos términos se están sugiriendo con IA. */
+  protected readonly sugiriendo = signal<number | null>(null);
   protected readonly errorIa = signal('');
 
   readonly empresa = input<Empresa | null>(null);
@@ -38,8 +54,10 @@ export class EmpresaForm implements OnInit {
 
   protected readonly colores = EMPRESA_COLORES;
   protected readonly rubros = RUBROS;
-  protected readonly subrubros = SubrubroCatalogo.todos;
-  protected readonly seleccionados = signal<ReadonlySet<string>>(new Set());
+  protected readonly prioridades = PRIORIDADES;
+  protected readonly tesauro = TESAURO;
+
+  protected readonly conceptos = new FormArray<GrupoConcepto>([]);
 
   protected readonly form = this.fb.group({
     nombre: ['', Validators.required],
@@ -48,7 +66,7 @@ export class EmpresaForm implements OnInit {
     experienciaAnios: [5, [Validators.min(0)]],
     montoMaximo: [50_000_000, [Validators.min(0)]],
     rubro: ['comunicaciones'],
-    keywords: [''],
+    conceptos: this.conceptos,
     exclusiones: [''],
     codigosOnu: ['', Validators.pattern(/^[\d\s,;]*$/)],
     color: [EMPRESA_COLORES[0] as string],
@@ -57,33 +75,63 @@ export class EmpresaForm implements OnInit {
   ngOnInit(): void {
     const e = this.empresa();
     if (e) {
-      this.form.patchValue(e);
-      this.seleccionados.set(new Set(e.subrubros));
+      const { conceptos, ...resto } = e;
+      this.form.patchValue(resto);
+      conceptos.forEach((c) => this.conceptos.push(this.grupoConcepto(c)));
     } else {
       this.form.controls.color.setValue(this.colorSugerido());
     }
   }
 
-  protected alternarSubrubro(id: string): void {
-    this.seleccionados.update((s) => {
-      const n = new Set(s);
-      if (n.has(id)) n.delete(id);
-      else n.add(id);
-      return n;
-    });
+  protected agregarVacio(): void {
+    this.conceptos.push(this.grupoConcepto({ nombre: '', prioridad: 'media', terminos: '' }));
   }
 
-  protected async generarKeywords(): Promise<void> {
+  /** value: "grupo::nombre" para un concepto, "grupo::*" para todo el grupo. */
+  protected agregarDelTesauro(evento: Event): void {
+    const select = evento.target as HTMLSelectElement;
+    const [grupo, nombre] = select.value.split('::');
+    select.value = '';
+    const g = TESAURO.find((x) => x.nombre === grupo);
+    if (!g) return;
+    for (const c of g.conceptos) {
+      if ((nombre === '*' || c.nombre === nombre) && !this.tieneConcepto(c.nombre)) {
+        this.conceptos.push(this.grupoConcepto(c));
+      }
+    }
+  }
+
+  protected quitar(i: number): void {
+    this.conceptos.removeAt(i);
+  }
+
+  protected tieneConcepto(nombre: string): boolean {
+    return this.conceptos.getRawValue().some((c) => c.nombre === nombre);
+  }
+
+  /** Pide a la IA más términos para un concepto y agrega los que no estén. */
+  protected async sugerirTerminos(i: number): Promise<void> {
+    const grupo = this.conceptos.at(i);
+    const { nombre, terminos } = grupo.getRawValue();
     const { descripcion, rubro } = this.form.getRawValue();
     this.errorIa.set('');
-    if (!descripcion.trim()) {
-      this.errorIa.set('Escribe una descripción primero.');
+    if (!nombre.trim()) {
+      this.errorIa.set('Ponle nombre al concepto primero.');
       return;
     }
-    this.generando.set(true);
+    this.sugiriendo.set(i);
     try {
-      const kw = await this.iaApi.sugerirKeywords(descripcion, rubro);
-      if (kw.length) this.form.controls.keywords.setValue(kw.join(', '));
+      const sugeridos = await this.iaApi.sugerirKeywords(
+        `${descripcion}\nConcepto a ampliar: ${nombre}. Términos que ya tiene: ${terminos}`,
+        rubro,
+      );
+      const actuales = Termino.lista(terminos);
+      const nuevos = Termino.lista(sugeridos.join(','))
+        .filter((t) => !actuales.some((a) => a.original.toLowerCase() === t.original.toLowerCase()))
+        .map((t) => t.original);
+      if (nuevos.length) {
+        grupo.patchValue({ terminos: [terminos.trim(), ...nuevos].filter(Boolean).join(', ') });
+      }
     } catch (e) {
       this.errorIa.set(
         e instanceof HttpErrorResponse && e.status === 0
@@ -91,7 +139,7 @@ export class EmpresaForm implements OnInit {
           : mensajeDeError(e),
       );
     } finally {
-      this.generando.set(false);
+      this.sugiriendo.set(null);
     }
   }
 
@@ -100,6 +148,14 @@ export class EmpresaForm implements OnInit {
       this.form.markAllAsTouched();
       return;
     }
-    this.guardar.emit({ ...this.form.getRawValue(), subrubros: [...this.seleccionados()] });
+    this.guardar.emit(this.form.getRawValue());
+  }
+
+  private grupoConcepto(c: Concepto): GrupoConcepto {
+    return this.fb.group({
+      nombre: [c.nombre, Validators.required],
+      prioridad: this.fb.control<Prioridad>(c.prioridad),
+      terminos: [c.terminos, Validators.required],
+    });
   }
 }

@@ -64,7 +64,7 @@ export class CompraAgilStore {
       .map((ca) => ({
         ...ca,
         score: this.compatibilidad.compraAgil(ca, empresa, f),
-        relevante: this.compatibilidad.coincideKeywords(ca.nombre, empresa),
+        relevante: this.compatibilidad.calzaConMapa(ca.nombre, empresa),
       }))
       .sort((a, b) => b.score - a.score);
   });

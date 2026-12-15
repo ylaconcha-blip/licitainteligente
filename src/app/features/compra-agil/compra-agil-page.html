@@ -9,7 +9,7 @@
     <input id="ca-proxy" class="input grow" formControlName="proxy" />
     <button type="submit" class="btn btn-sm">Guardar</button>
   </form>
-  <div class="sec-title">Keywords de la empresa activa</div>
+  <div class="sec-title">Términos del mapa de búsqueda de la empresa activa</div>
   <div class="filters" role="group" aria-label="Keywords">
     @for (k of keywords(); track k) {
       <button
@@ -21,7 +21,9 @@
         {{ k }}
       </button>
     } @empty {
-      <span class="text-xs faint">Esta empresa no tiene keywords. Agrégalas en Mis empresas.</span>
+      <span class="text-xs faint"
+        >Esta empresa no tiene mapa de búsqueda. Agrégalo en Mis empresas.</span
+      >
     }
   </div>
 </section>

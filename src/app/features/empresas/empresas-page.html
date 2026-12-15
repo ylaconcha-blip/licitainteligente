@@ -58,13 +58,13 @@
     </div>
     <p class="text-sm muted mb-1">{{ e.descripcion }}</p>
     <div class="mb-1">
-      @for (id of e.subrubros; track id) {
-        @let s = subrubro(id);
-        <span class="subrubro-tag" [class]="s.tono">{{ s.label }}</span>
+      @for (c of e.conceptos; track c.nombre) {
+        <span class="chip" [class]="'prioridad-' + c.prioridad" [title]="c.terminos">{{
+          c.nombre
+        }}</span>
+      } @empty {
+        <span class="text-xs faint">Sin mapa de búsqueda: edítala para agregar conceptos.</span>
       }
-    </div>
-    <div class="text-xs faint">
-      Keywords: {{ e.keywords.length > 90 ? e.keywords.slice(0, 90) + '…' : e.keywords }}
     </div>
     @if (e.exclusiones) {
       <div class="text-xs faint">Excluye: {{ e.exclusiones }}</div>

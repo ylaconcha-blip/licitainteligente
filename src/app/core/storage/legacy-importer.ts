@@ -13,7 +13,6 @@ interface EmpresaV10 {
   exp?: number;
   montoMax?: number;
   rubro?: string;
-  subrubros?: string[];
   keywords?: string;
   color?: string;
 }
@@ -81,8 +80,9 @@ export class LegacyImporter {
       experienciaAnios: e.exp ?? 5,
       montoMaximo: e.montoMax ?? 50_000_000,
       rubro: e.rubro ?? 'otro',
-      subrubros: e.subrubros ?? [],
-      keywords: e.keywords ?? '',
+      conceptos: e.keywords?.trim()
+        ? [{ nombre: 'Keywords anteriores', prioridad: 'media', terminos: e.keywords }]
+        : [],
       exclusiones: '',
       codigosOnu: '',
       color: e.color ?? '#185FA5',

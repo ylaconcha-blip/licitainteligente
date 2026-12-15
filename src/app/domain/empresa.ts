@@ -1,4 +1,5 @@
-import { Termino } from './texto';
+import { Concepto, todosLosTerminos } from './mapa-busqueda';
+import { conceptoDelTesauro } from './tesauro';
 
 export interface Empresa {
   readonly id: string;
@@ -8,10 +9,9 @@ export interface Empresa {
   readonly experienciaAnios: number;
   readonly montoMaximo: number;
   readonly rubro: string;
-  readonly subrubros: readonly string[];
-  /** Separadas por coma o salto de línea. Sin importar tildes, mayúsculas ni plural. */
-  readonly keywords: string;
-  /** Términos que sacan una licitación del Top aunque calce con las keywords. */
+  /** Mapa de búsqueda: lo que hace la empresa, por conceptos con prioridad. */
+  readonly conceptos: readonly Concepto[];
+  /** Términos que sacan una licitación del Top aunque calce con el mapa. */
   readonly exclusiones: string;
   /** Prefijos de códigos de producto ONU (UNSPSC) que vende la empresa, separados por coma. */
   readonly codigosOnu: string;
@@ -37,9 +37,9 @@ export const RUBROS = [
   'otro',
 ] as const;
 
-/** Keywords tal como las escribió el usuario (para mostrar o buscar en APIs). */
-export function listarKeywords(empresa: Pick<Empresa, 'keywords'> | null | undefined): string[] {
-  return Termino.lista(empresa?.keywords).map((t) => t.original);
+/** Términos del mapa tal como los escribió el usuario (para mostrar o buscar en APIs). */
+export function listarTerminos(empresa: Pick<Empresa, 'conceptos'> | null | undefined): string[] {
+  return todosLosTerminos(empresa?.conceptos ?? []);
 }
 
 /** Prefijos ONU válidos (solo dígitos). */
@@ -54,22 +54,41 @@ export function listarCodigosOnu(empresa: Pick<Empresa, 'codigosOnu'>): string[]
   ];
 }
 
-/** Completa campos agregados en versiones posteriores (empresas guardadas antes). */
-export function completarEmpresa(e: Partial<Empresa> & Pick<Empresa, 'id' | 'nombre'>): Empresa {
+/** Empresa como pudo quedar guardada en versiones anteriores (keywords sueltas, subrubros). */
+export type EmpresaGuardada = Partial<Empresa> &
+  Pick<Empresa, 'id' | 'nombre'> & { readonly keywords?: string; readonly subrubros?: unknown };
+
+/**
+ * Completa campos agregados en versiones posteriores. Las keywords sueltas de antes pasan a
+ * un concepto "Keywords anteriores" de prioridad media, para no perder nada.
+ */
+export function completarEmpresa(e: EmpresaGuardada): Empresa {
+  const conceptos =
+    e.conceptos ??
+    (e.keywords?.trim()
+      ? [{ nombre: 'Keywords anteriores', prioridad: 'media' as const, terminos: e.keywords }]
+      : []);
   return {
-    rut: '',
-    descripcion: '',
-    experienciaAnios: 0,
-    montoMaximo: 0,
-    rubro: 'otro',
-    subrubros: [],
-    keywords: '',
-    exclusiones: '',
-    codigosOnu: '',
-    color: EMPRESA_COLORES[0],
-    ...e,
+    id: e.id,
+    nombre: e.nombre,
+    rut: e.rut ?? '',
+    descripcion: e.descripcion ?? '',
+    experienciaAnios: e.experienciaAnios ?? 0,
+    montoMaximo: e.montoMaximo ?? 0,
+    rubro: e.rubro ?? 'otro',
+    conceptos,
+    exclusiones: e.exclusiones ?? '',
+    codigosOnu: e.codigosOnu ?? '',
+    color: e.color ?? EMPRESA_COLORES[0],
   };
 }
+
+const delTesauro = (...nombres: string[]): Concepto[] =>
+  nombres.map((n) => {
+    const concepto = conceptoDelTesauro(n);
+    if (!concepto) throw new Error(`Concepto inexistente en el tesauro: ${n}`);
+    return concepto;
+  });
 
 export const EMPRESAS_INICIALES: readonly Empresa[] = [
   {
@@ -80,13 +99,20 @@ export const EMPRESAS_INICIALES: readonly Empresa[] = [
     montoMaximo: 80_000_000,
     color: '#185FA5',
     rubro: 'comunicaciones',
-    subrubros: ['audiovisual', 'eventos', 'capacitacion', 'agri', 'salud'],
-    keywords:
-      'video institucional,producción audiovisual,eventos culturales,difusión,spot,fotografía,capacitación,SAG,MINSAL,producción contenidos,comunicación,radio,televisión,registro,concierto,recital',
-    exclusiones: '',
+    conceptos: delTesauro(
+      'Producción audiovisual',
+      'Fotografía',
+      'Equipamiento audiovisual',
+      'Sonido',
+      'Transmisión y streaming',
+      'Difusión y comunicaciones',
+      'Patrimonio y cultura',
+      'Eventos y espectáculos',
+    ),
+    exclusiones:
+      'videovigilancia, cámaras de seguridad, CCTV, papel fotográfico, tóner, cartucho, pantalla facial',
     codigosOnu: '',
-    descripcion:
-      'Productora audiovisual y de eventos. También trabaja con SAG (agrícola) y sector salud.',
+    descripcion: 'Productora audiovisual: video, fotografía, sonido y equipamiento audiovisual.',
   },
   {
     id: 'brauer',
@@ -96,11 +122,16 @@ export const EMPRESAS_INICIALES: readonly Empresa[] = [
     montoMaximo: 50_000_000,
     color: '#5046AD',
     rubro: 'industrial',
-    subrubros: ['insumos', 'equipamiento', 'ferreteria'],
-    keywords:
-      'insumos industriales,equipamiento industrial,materiales,herramientas,suministros,repuestos,implementos,ferretería,EPP,protección personal',
-    exclusiones: '',
+    conceptos: delTesauro(
+      'Ferretería',
+      'Materiales de construcción',
+      'EPP y ropa de trabajo',
+      'Insumos agrícolas',
+      'Riego e invernadero',
+      'Químicos y aseo',
+    ),
+    exclusiones: 'obra civil, ejecución de obra, áreas verdes, poda, alimentación, colación',
     codigosOnu: '',
-    descripcion: 'Venta de insumos industriales, equipamiento y suministros.',
+    descripcion: 'Ferretería, materiales de construcción, EPP e insumos agrícolas.',
   },
 ];

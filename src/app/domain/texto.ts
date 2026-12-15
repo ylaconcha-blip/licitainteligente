@@ -25,6 +25,12 @@ const PALABRAS_VACIAS: ReadonlySet<string> = new Set([
 /** Las palabras de hasta este largo se comparan exactas ("ti", "epp", "sag"); las demás por prefijo. */
 const LARGO_EXACTO = 3;
 
+/**
+ * Letras que puede agregar una terminación (plural, género, -es, -ales) a la raíz. Más que eso
+ * ya es otra palabra: "audio" no debe calzar con "audiovisual" ni "video" con "videovigilancia".
+ */
+const TERMINACION_MAXIMA = 4;
+
 /** Minúsculas, sin tildes y sin signos. */
 export function normalizar(texto: string): string {
   return texto
@@ -97,7 +103,9 @@ export class TextoBuscable {
 
   tienePalabra(raizBuscada: string): boolean {
     if (raizBuscada.length <= LARGO_EXACTO) return this.exactas.has(raizBuscada);
-    return this.palabras.some((p) => p.startsWith(raizBuscada));
+    return this.palabras.some(
+      (p) => p.startsWith(raizBuscada) && p.length - raizBuscada.length <= TERMINACION_MAXIMA,
+    );
   }
 
   /** Términos que aparecen en este texto. */

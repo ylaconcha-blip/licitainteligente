@@ -23,7 +23,7 @@ import { GuardadasStore } from '../../state/guardadas.store';
       <div class="metric">
         <div class="metric-label">Mejor coincidencia</div>
         <div class="metric-value ok-text">{{ m.mejorScore || '—' }}</div>
-        <div class="metric-sub">keywords, ONU y subrubros</div>
+        <div class="metric-sub">conceptos del mapa y ONU</div>
       </div>
       <a class="metric" routerLink="/guardadas">
         <div class="metric-label">Guardadas por revisar</div>

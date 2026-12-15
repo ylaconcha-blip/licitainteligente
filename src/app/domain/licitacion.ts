@@ -61,7 +61,8 @@ export interface ItemLicitacion {
 export interface LicitacionAnalizada extends Licitacion {
   /** Afinidad con el perfil de la empresa (0 = nada calza). Sirve para ordenar, no predice adjudicación. */
   readonly score: number;
-  readonly subrubro: string | null;
+  /** Conceptos del mapa de búsqueda que calzaron. */
+  readonly conceptos: readonly string[];
   /** Por qué calzó, para afinar el perfil. */
   readonly motivos: readonly string[];
   /** Término de exclusión que la sacó del Top, si hubo. */

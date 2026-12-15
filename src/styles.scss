@@ -1101,3 +1101,45 @@ a.metric:hover {
 .pdf-drop.over {
   border-color: #378add;
 }
+
+/* Mapa de búsqueda */
+fieldset.mapa {
+  border: none;
+  padding: 0;
+  margin: 0 0 0.9rem;
+}
+.concepto {
+  border: 1px solid #e5e5e0;
+  border-radius: 8px;
+  padding: 0.5rem;
+  margin-bottom: 0.5rem;
+  display: grid;
+  gap: 0.35rem;
+}
+.concepto textarea {
+  width: 100%;
+  font: inherit;
+  font-size: 12px;
+}
+.concepto-cabecera,
+.concepto-agregar {
+  display: grid;
+  grid-template-columns: 1fr 190px auto;
+  gap: 0.4rem;
+  align-items: center;
+}
+.concepto-agregar {
+  grid-template-columns: 1fr auto;
+}
+.concepto .concepto-ia {
+  justify-self: start;
+  width: auto;
+}
+.prioridad-alta {
+  border-color: #185fa5;
+  color: #185fa5;
+  font-weight: 600;
+}
+.prioridad-baja {
+  color: #888;
+}

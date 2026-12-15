@@ -10,9 +10,10 @@ import { crearDemoLicitaciones } from './demo-licitaciones';
 import { EmpresasStore } from './empresas.store';
 
 export type EstadoBarrido = 'inicial' | 'barriendo' | 'en-vivo' | 'demo';
-/** `top`: las N más afines. `todas`: todas las vigentes, incluidas las sin afinidad o excluidas. */
-export type FiltroLista = 'todos' | `subrubro:${string}`;
-export type ModoLista = 'top' | 'todas';
+export type FiltroLista = 'todos' | `concepto:${string}`;
+/** Un número: las N más afines. `todas`: todas las vigentes, incluidas las sin afinidad o excluidas. */
+export type ModoLista = 10 | 20 | 50 | 'todas';
+export const OPCIONES_TOP: readonly ModoLista[] = [10, 20, 50, 'todas'];
 
 export interface ResumenBarrido {
   readonly recibidas: number;
@@ -53,7 +54,7 @@ export class LicitacionesStore {
   readonly cargandoDetalle = this._cargandoDetalle.asReadonly();
   readonly avisoDetalle = this._avisoDetalle.asReadonly();
   readonly filtro = signal<FiltroLista>('todos');
-  readonly modo = signal<ModoLista>('top');
+  readonly modo = signal<ModoLista>(10);
 
   /** 🟡 Licitaciones puntuadas para la empresa activa, de mayor a menor afinidad. */
   readonly analizadas = computed<readonly LicitacionAnalizada[]>(() => {
@@ -67,15 +68,15 @@ export class LicitacionesStore {
 
   readonly filtradas = computed(() => {
     const f = this.filtro();
-    const lista = this.modo() === 'top' ? this.afines() : this.analizadas();
-    return f.startsWith('subrubro:') ? lista.filter((l) => l.subrubro === f.slice(9)) : lista;
+    const lista = this.modo() === 'todas' ? this.analizadas() : this.afines();
+    return f.startsWith('concepto:')
+      ? lista.filter((l) => l.conceptos.includes(f.slice(9)))
+      : lista;
   });
 
   /** Lo que se muestra: el Top N de afines o todas. */
   readonly visibles = computed(() =>
-    this.modo() === 'top'
-      ? this.filtradas().slice(0, this.config.topLicitaciones)
-      : this.filtradas(),
+    this.modo() === 'todas' ? this.filtradas() : this.filtradas().slice(0, this.modo() as number),
   );
 
   readonly sinDetalle = computed(() => this.afines().filter((l) => !l.detalle).length);
@@ -92,13 +93,17 @@ export class LicitacionesStore {
     };
   });
 
-  /** Conteo por subrubro de la empresa activa (solo los que tienen resultados). */
-  readonly conteoSubrubros = computed(() => {
+  /** Afines por concepto del mapa de la empresa activa (solo los que tienen resultados). */
+  readonly conteoConceptos = computed(() => {
     const lista = this.afines();
     return this.empresas
       .activa()
-      .subrubros.map((id) => ({ id, cantidad: lista.filter((l) => l.subrubro === id).length }))
-      .filter((s) => s.cantidad > 0);
+      .conceptos.map((c) => ({
+        nombre: c.nombre,
+        prioridad: c.prioridad,
+        cantidad: lista.filter((l) => l.conceptos.includes(c.nombre)).length,
+      }))
+      .filter((c) => c.cantidad > 0);
   });
 
   /** 🟢 Barrido: últimos N días por fecha + consulta de vigentes antiguas. */

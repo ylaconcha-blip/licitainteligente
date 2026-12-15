@@ -1,9 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { APP_CONFIG } from '../../core/config/app-config';
-import { SubrubroCatalogo } from '../../domain/subrubros';
 import { Loading } from '../../shared/ui/loading';
 import { GuardadasStore } from '../../state/guardadas.store';
-import { FiltroLista, LicitacionesStore, ModoLista } from '../../state/licitaciones.store';
+import { FiltroLista, LicitacionesStore, OPCIONES_TOP } from '../../state/licitaciones.store';
 import { LicitacionCard } from './licitacion-card';
 import { LicitacionDetail } from './licitacion-detail';
 
@@ -23,26 +22,20 @@ export class TopPage {
   protected readonly store = inject(LicitacionesStore);
   protected readonly config = inject(APP_CONFIG);
   protected readonly guardadas = inject(GuardadasStore);
+  protected readonly opcionesTop = OPCIONES_TOP;
 
   protected readonly chips = computed<readonly Chip[]>(() => [
     {
       filtro: 'todos',
-      texto: `Todas (${this.store.modo() === 'top' ? this.store.afines().length : this.store.analizadas().length})`,
+      texto: `Todas (${this.store.modo() === 'todas' ? this.store.analizadas().length : this.store.afines().length})`,
       clase: '',
     },
-    ...this.store.conteoSubrubros().map((s) => {
-      const sr = SubrubroCatalogo.porId(s.id);
-      return {
-        filtro: `subrubro:${s.id}` as const,
-        texto: `${sr?.label ?? s.id} (${s.cantidad})`,
-        clase: sr ? `${sr.tono}-chip` : '',
-      };
-    }),
+    ...this.store.conteoConceptos().map((c) => ({
+      filtro: `concepto:${c.nombre}` as const,
+      texto: `${c.nombre} (${c.cantidad})`,
+      clase: `prioridad-${c.prioridad}`,
+    })),
   ]);
-
-  protected cambiarModo(ev: Event): void {
-    this.store.modo.set((ev.target as HTMLSelectElement).value as ModoLista);
-  }
 
   protected cargarMas(): void {
     void this.store.cargarDetalles(15);
