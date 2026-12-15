@@ -7,8 +7,8 @@ import { MpItemRaw } from './mp-raw';
 describe('CalculadorCompatibilidad', () => {
   const calc = new CalculadorCompatibilidad();
   const mapeador = new MapeadorLicitacion();
-  const outro = EMPRESAS_INICIALES[0]!;
-  const brauer = EMPRESAS_INICIALES[1]!;
+  const outro = EMPRESAS_INICIALES.find((e) => e.id === 'outro')!;
+  const brauer = EMPRESAS_INICIALES.find((e) => e.id === 'brauer')!;
 
   const lic = (nombre: string, monto = 5_000_000) =>
     mapeador.desdeListado(
@@ -70,13 +70,26 @@ describe('CalculadorCompatibilidad', () => {
     expect(calc.licitacion(lic('Cámaras de seguridad para el municipio'), outro).score).toBe(0);
   });
 
-  it('suma por categoría ONU de los productos', () => {
-    const conOnu: Empresa = { ...brauer, codigosOnu: '4618' };
+  it('suma por código ONU de un concepto y lo nombra', () => {
     const l = conItems('Adquisición según bases', '', [
       { CodigoProducto: 46181504, NombreProducto: 'Artículo genérico' },
     ]);
-    expect(calc.licitacion(l, conOnu).score).toBe(PESOS.categoriaOnu);
-    expect(calc.licitacion(l, brauer).score).toBe(0);
+    const a = calc.licitacion(l, brauer);
+    expect(a.score).toBe(PESOS.categoriaOnu);
+    expect(a.conceptos).toEqual(['EPP y ropa de trabajo']);
+    expect(a.motivos).toContain('Código ONU 46181504 (EPP y ropa de trabajo)');
+    expect(calc.licitacion(l, outro).score).toBe(0);
+  });
+
+  it('un concepto solo con códigos también cuenta', () => {
+    const l = conItems('Adquisición según bases', '', [
+      { CodigoProducto: 45111616, NombreProducto: 'Proyectores de video' },
+    ]);
+    const soloCodigos: Empresa = {
+      ...outro,
+      conceptos: [{ nombre: 'Proyectores', prioridad: 'alta', terminos: '', codigos: '451116' }],
+    };
+    expect(calc.licitacion(l, soloCodigos).score).toBe(PESOS.categoriaOnu);
   });
 
   it('suma poco si solo calza el organismo comprador', () => {
@@ -85,7 +98,14 @@ describe('CalculadorCompatibilidad', () => {
     });
     const conSag: Empresa = {
       ...outro,
-      conceptos: [{ nombre: 'SAG', prioridad: 'media', terminos: 'servicio agrícola y ganadero' }],
+      conceptos: [
+        {
+          nombre: 'SAG',
+          prioridad: 'media',
+          terminos: 'servicio agrícola y ganadero',
+          codigos: '',
+        },
+      ],
     };
     expect(calc.licitacion(l, conSag).score).toBe(PESOS.organismo);
   });
@@ -109,11 +129,19 @@ describe('CalculadorCompatibilidad', () => {
       nombre: 'Antigua',
       keywords: 'video, fotografía',
       subrubros: ['eventos'],
+      codigosOnu: '4511',
     });
     expect(migrada.conceptos).toEqual([
-      { nombre: 'Keywords anteriores', prioridad: 'media', terminos: 'video, fotografía' },
+      {
+        nombre: 'Keywords anteriores',
+        prioridad: 'media',
+        terminos: 'video, fotografía',
+        codigos: '',
+      },
+      { nombre: 'Códigos ONU anteriores', prioridad: 'media', terminos: '', codigos: '4511' },
     ]);
     expect('subrubros' in migrada).toBe(false);
+    expect('codigosOnu' in migrada).toBe(false);
     expect(calc.licitacion(lic('Video institucional'), migrada).score).toBe(
       PESO_CONCEPTO.media.titulo,
     );

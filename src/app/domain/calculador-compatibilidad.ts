@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { CompraAgil } from './compra-agil';
-import { Empresa, listarCodigosOnu } from './empresa';
+import { Empresa } from './empresa';
 import { Licitacion } from './licitacion';
 import { ConceptoBuscable, PESO_CONCEPTO, conceptosBuscables } from './mapa-busqueda';
 import { Termino, TextoBuscable } from './texto';
@@ -55,7 +55,7 @@ export class CalculadorCompatibilidad {
       conceptos.filter((c) => !calces.some((x) => x.concepto === c)).flatMap((c) => c.terminos),
     );
     const onu = this.categoriaOnu(
-      e,
+      conceptos,
       items.map((i) => i.codigoProducto),
     );
 
@@ -70,7 +70,7 @@ export class CalculadorCompatibilidad {
     }
     if (onu) {
       s += PESOS.categoriaOnu;
-      motivos.push(`Categoría ONU ${onu}`);
+      motivos.push(`Código ONU ${onu.codigo} (${onu.concepto.nombre})`);
     }
     if (s === 0) return { ...SIN_AFINIDAD, excluidaPor: null };
 
@@ -82,7 +82,12 @@ export class CalculadorCompatibilidad {
 
     return {
       score: Math.min(100, Math.max(1, s)),
-      conceptos: calces.map((x) => x.concepto.nombre),
+      conceptos: [
+        ...new Set([
+          ...calces.map((x) => x.concepto.nombre),
+          ...(onu ? [onu.concepto.nombre] : []),
+        ]),
+      ],
       motivos,
       excluidaPor: null,
     };
@@ -142,10 +147,15 @@ export class CalculadorCompatibilidad {
     return texto.calzan(Termino.lista(e.exclusiones))[0]?.original ?? null;
   }
 
-  /** Primer código de producto que empieza con un prefijo ONU de la empresa. */
-  private categoriaOnu(e: Empresa, codigos: readonly string[]): string | null {
-    const prefijos = listarCodigosOnu(e);
-    if (!prefijos.length) return null;
-    return codigos.find((c) => c && prefijos.some((p) => c.startsWith(p))) ?? null;
+  /** Primer concepto del mapa con un prefijo ONU que cubra algún producto de la licitación. */
+  private categoriaOnu(
+    conceptos: readonly ConceptoBuscable[],
+    codigos: readonly string[],
+  ): { codigo: string; concepto: ConceptoBuscable } | null {
+    for (const concepto of conceptos) {
+      const codigo = concepto.codigoQueCalza(codigos);
+      if (codigo) return { codigo, concepto };
+    }
+    return null;
   }
 }

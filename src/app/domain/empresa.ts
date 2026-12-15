@@ -1,4 +1,4 @@
-import { Concepto, todosLosTerminos } from './mapa-busqueda';
+import { Concepto, Prioridad, todosLosTerminos } from './mapa-busqueda';
 import { conceptoDelTesauro } from './tesauro';
 
 export interface Empresa {
@@ -9,12 +9,10 @@ export interface Empresa {
   readonly experienciaAnios: number;
   readonly montoMaximo: number;
   readonly rubro: string;
-  /** Mapa de búsqueda: lo que hace la empresa, por conceptos con prioridad. */
+  /** Mapa de búsqueda: lo que hace la empresa, por conceptos con términos y códigos ONU. */
   readonly conceptos: readonly Concepto[];
   /** Términos que sacan una licitación del Top aunque calce con el mapa. */
   readonly exclusiones: string;
-  /** Prefijos de códigos de producto ONU (UNSPSC) que vende la empresa, separados por coma. */
-  readonly codigosOnu: string;
   readonly color: string;
 }
 
@@ -42,32 +40,36 @@ export function listarTerminos(empresa: Pick<Empresa, 'conceptos'> | null | unde
   return todosLosTerminos(empresa?.conceptos ?? []);
 }
 
-/** Prefijos ONU válidos (solo dígitos). */
-export function listarCodigosOnu(empresa: Pick<Empresa, 'codigosOnu'>): string[] {
-  return [
-    ...new Set(
-      empresa.codigosOnu
-        .split(/[\s,;]+/)
-        .map((c) => c.replace(/\D/g, ''))
-        .filter(Boolean),
-    ),
-  ];
-}
-
 /** Empresa como pudo quedar guardada en versiones anteriores (keywords sueltas, subrubros). */
-export type EmpresaGuardada = Partial<Empresa> &
-  Pick<Empresa, 'id' | 'nombre'> & { readonly keywords?: string; readonly subrubros?: unknown };
+export type EmpresaGuardada = Partial<Omit<Empresa, 'conceptos'>> &
+  Pick<Empresa, 'id' | 'nombre'> & {
+    readonly conceptos?: readonly ConceptoGuardado[];
+    readonly keywords?: string;
+    readonly subrubros?: unknown;
+    readonly codigosOnu?: string;
+  };
+
+type ConceptoGuardado = Omit<Concepto, 'codigos'> & { readonly codigos?: string };
+
+const conceptoMigrado = (nombre: string, terminos: string, codigos = ''): Concepto => ({
+  nombre,
+  prioridad: 'media' satisfies Prioridad,
+  terminos,
+  codigos,
+});
 
 /**
- * Completa campos agregados en versiones posteriores. Las keywords sueltas de antes pasan a
- * un concepto "Keywords anteriores" de prioridad media, para no perder nada.
+ * Completa campos agregados en versiones posteriores sin perder nada: las keywords sueltas pasan
+ * a un concepto "Keywords anteriores" y los códigos ONU de la empresa a "Códigos ONU anteriores".
  */
 export function completarEmpresa(e: EmpresaGuardada): Empresa {
-  const conceptos =
-    e.conceptos ??
-    (e.keywords?.trim()
-      ? [{ nombre: 'Keywords anteriores', prioridad: 'media' as const, terminos: e.keywords }]
-      : []);
+  const conceptos: Concepto[] = e.conceptos
+    ? e.conceptos.map((c) => ({ ...c, codigos: c.codigos ?? '' }))
+    : e.keywords?.trim()
+      ? [conceptoMigrado('Keywords anteriores', e.keywords)]
+      : [];
+  if (e.codigosOnu?.trim())
+    conceptos.push(conceptoMigrado('Códigos ONU anteriores', '', e.codigosOnu));
   return {
     id: e.id,
     nombre: e.nombre,
@@ -78,7 +80,6 @@ export function completarEmpresa(e: EmpresaGuardada): Empresa {
     rubro: e.rubro ?? 'otro',
     conceptos,
     exclusiones: e.exclusiones ?? '',
-    codigosOnu: e.codigosOnu ?? '',
     color: e.color ?? EMPRESA_COLORES[0],
   };
 }
@@ -90,29 +91,49 @@ const delTesauro = (...nombres: string[]): Concepto[] =>
     return concepto;
   });
 
+const CULTURA = [
+  'Producción audiovisual',
+  'Fotografía',
+  'Equipamiento audiovisual',
+  'Sonido',
+  'Transmisión y streaming',
+  'Difusión y comunicaciones',
+  'Patrimonio y cultura',
+  'Eventos y espectáculos',
+  'Talleres audiovisuales',
+  'Instrumentos musicales',
+];
+const EXCLUSIONES_OUTRO =
+  'videovigilancia, cámaras de seguridad, CCTV, papel fotográfico, tóner, cartucho, pantalla facial';
+
+/**
+ * Perfiles iniciales. OUTRO Amplio = OUTRO Cultura + salud + laboratorio/SAG. Ferretería,
+ * construcción, EPP y agrícola van solo a BRAUER: los grupos del tesauro son disjuntos.
+ */
 export const EMPRESAS_INICIALES: readonly Empresa[] = [
   {
     id: 'outro',
-    nombre: 'OUTRO S.A.C.',
+    nombre: 'OUTRO · Cultura',
     rut: '76.146.139-7',
     experienciaAnios: 7,
     montoMaximo: 80_000_000,
     color: '#185FA5',
     rubro: 'comunicaciones',
-    conceptos: delTesauro(
-      'Producción audiovisual',
-      'Fotografía',
-      'Equipamiento audiovisual',
-      'Sonido',
-      'Transmisión y streaming',
-      'Difusión y comunicaciones',
-      'Patrimonio y cultura',
-      'Eventos y espectáculos',
-    ),
-    exclusiones:
-      'videovigilancia, cámaras de seguridad, CCTV, papel fotográfico, tóner, cartucho, pantalla facial',
-    codigosOnu: '',
+    conceptos: delTesauro(...CULTURA),
+    exclusiones: EXCLUSIONES_OUTRO,
     descripcion: 'Productora audiovisual: video, fotografía, sonido y equipamiento audiovisual.',
+  },
+  {
+    id: 'outro-amplio',
+    nombre: 'OUTRO · Amplio',
+    rut: '76.146.139-7',
+    experienciaAnios: 7,
+    montoMaximo: 80_000_000,
+    color: '#085041',
+    rubro: 'servicios',
+    conceptos: delTesauro(...CULTURA, 'Insumos médicos', 'Laboratorio y SAG'),
+    exclusiones: EXCLUSIONES_OUTRO,
+    descripcion: 'OUTRO completo: audiovisual y cultura, insumos médicos, laboratorio y SAG.',
   },
   {
     id: 'brauer',
@@ -126,12 +147,13 @@ export const EMPRESAS_INICIALES: readonly Empresa[] = [
       'Ferretería',
       'Materiales de construcción',
       'EPP y ropa de trabajo',
+      'Material eléctrico',
+      'Químicos y aseo',
       'Insumos agrícolas',
       'Riego e invernadero',
-      'Químicos y aseo',
+      'Maquinaria agrícola',
     ),
     exclusiones: 'obra civil, ejecución de obra, áreas verdes, poda, alimentación, colación',
-    codigosOnu: '',
-    descripcion: 'Ferretería, materiales de construcción, EPP e insumos agrícolas.',
+    descripcion: 'Ferretería, construcción, EPP, material eléctrico, aseo e insumos agrícolas.',
   },
 ];

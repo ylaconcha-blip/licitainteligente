@@ -59,18 +59,18 @@
     <p class="text-sm muted mb-1">{{ e.descripcion }}</p>
     <div class="mb-1">
       @for (c of e.conceptos; track c.nombre) {
-        <span class="chip" [class]="'prioridad-' + c.prioridad" [title]="c.terminos">{{
-          c.nombre
-        }}</span>
+        <span
+          class="chip"
+          [class]="'prioridad-' + c.prioridad"
+          [title]="c.terminos + (c.codigos ? ' · ONU: ' + c.codigos : '')"
+          >{{ c.nombre }}</span
+        >
       } @empty {
         <span class="text-xs faint">Sin mapa de búsqueda: edítala para agregar conceptos.</span>
       }
     </div>
     @if (e.exclusiones) {
       <div class="text-xs faint">Excluye: {{ e.exclusiones }}</div>
-    }
-    @if (e.codigosOnu) {
-      <div class="text-xs faint">ONU: {{ e.codigosOnu }}</div>
     }
   </article>
 }

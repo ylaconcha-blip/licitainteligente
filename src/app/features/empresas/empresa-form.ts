@@ -9,11 +9,13 @@ import {
   signal,
 } from '@angular/core';
 import {
+  AbstractControl,
   FormArray,
   FormBuilder,
   FormControl,
   FormGroup,
   ReactiveFormsModule,
+  ValidationErrors,
   Validators,
 } from '@angular/forms';
 import { APP_CONFIG } from '../../core/config/app-config';
@@ -22,7 +24,7 @@ import { IaApi } from '../../data-access/ia.api';
 import { EMPRESA_COLORES, Empresa, RUBROS } from '../../domain/empresa';
 import { Concepto, PRIORIDADES, Prioridad } from '../../domain/mapa-busqueda';
 import { Termino } from '../../domain/texto';
-import { TESAURO } from '../../domain/tesauro';
+import { TESAURO, conceptoDelTesauro } from '../../domain/tesauro';
 
 export type DatosEmpresa = Omit<Empresa, 'id'>;
 
@@ -30,7 +32,14 @@ type GrupoConcepto = FormGroup<{
   nombre: FormControl<string>;
   prioridad: FormControl<Prioridad>;
   terminos: FormControl<string>;
+  codigos: FormControl<string>;
 }>;
+
+/** Un concepto necesita términos, códigos ONU o ambos. */
+function terminosOCodigos(grupo: AbstractControl): ValidationErrors | null {
+  const { terminos, codigos } = (grupo as GrupoConcepto).getRawValue();
+  return terminos.trim() || codigos.trim() ? null : { vacio: true };
+}
 
 /** Formulario de alta/edición de empresa, con su mapa de búsqueda por conceptos. */
 @Component({
@@ -68,7 +77,6 @@ export class EmpresaForm implements OnInit {
     rubro: ['comunicaciones'],
     conceptos: this.conceptos,
     exclusiones: [''],
-    codigosOnu: ['', Validators.pattern(/^[\d\s,;]*$/)],
     color: [EMPRESA_COLORES[0] as string],
   });
 
@@ -84,7 +92,30 @@ export class EmpresaForm implements OnInit {
   }
 
   protected agregarVacio(): void {
-    this.conceptos.push(this.grupoConcepto({ nombre: '', prioridad: 'media', terminos: '' }));
+    this.conceptos.push(
+      this.grupoConcepto({ nombre: '', prioridad: 'media', terminos: '', codigos: '' }),
+    );
+  }
+
+  /** Conceptos del mapa que también existen en el tesauro (se pueden actualizar). */
+  protected cuantosDelTesauro(): number {
+    return this.conceptos.getRawValue().filter((c) => conceptoDelTesauro(c.nombre)).length;
+  }
+
+  /**
+   * Trae los términos y códigos vigentes del tesauro a los conceptos del mismo nombre. Agrega
+   * lo nuevo sin borrar lo que el usuario sumó a mano y respeta la prioridad elegida.
+   */
+  protected actualizarDelTesauro(): void {
+    for (const grupo of this.conceptos.controls) {
+      const actual = grupo.getRawValue();
+      const base = conceptoDelTesauro(actual.nombre);
+      if (!base) continue;
+      grupo.patchValue({
+        terminos: unir(base.terminos, actual.terminos),
+        codigos: unir(base.codigos, actual.codigos),
+      });
+    }
   }
 
   /** value: "grupo::nombre" para un concepto, "grupo::*" para todo el grupo. */
@@ -152,10 +183,24 @@ export class EmpresaForm implements OnInit {
   }
 
   private grupoConcepto(c: Concepto): GrupoConcepto {
-    return this.fb.group({
-      nombre: [c.nombre, Validators.required],
-      prioridad: this.fb.control<Prioridad>(c.prioridad),
-      terminos: [c.terminos, Validators.required],
-    });
+    return this.fb.group(
+      {
+        nombre: [c.nombre, Validators.required],
+        prioridad: this.fb.control<Prioridad>(c.prioridad),
+        terminos: [c.terminos],
+        codigos: [c.codigos, Validators.pattern(/^[\d\s,;]*$/)],
+      },
+      { validators: terminosOCodigos },
+    );
   }
+}
+
+/** Une dos listas separadas por coma, sin repetir (sin importar mayúsculas), en orden. */
+function unir(primera: string, segunda: string): string {
+  const vistos = new Set<string>();
+  return [primera, segunda]
+    .flatMap((lista) => lista.split(/[,;\n]+/))
+    .map((x) => x.trim())
+    .filter((x) => x && !vistos.has(x.toLowerCase()) && vistos.add(x.toLowerCase()))
+    .join(', ');
 }

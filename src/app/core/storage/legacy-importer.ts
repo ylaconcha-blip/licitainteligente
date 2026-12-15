@@ -81,10 +81,9 @@ export class LegacyImporter {
       montoMaximo: e.montoMax ?? 50_000_000,
       rubro: e.rubro ?? 'otro',
       conceptos: e.keywords?.trim()
-        ? [{ nombre: 'Keywords anteriores', prioridad: 'media', terminos: e.keywords }]
+        ? [{ nombre: 'Keywords anteriores', prioridad: 'media', terminos: e.keywords, codigos: '' }]
         : [],
       exclusiones: '',
-      codigosOnu: '',
       color: e.color ?? '#185FA5',
     };
   }

@@ -43,7 +43,9 @@
       sus términos. La prioridad decide cuánto pesa: un concepto alto en el título suma 40, uno
       medio 25 y uno bajo 12 (la mitad si solo calza en la descripción o los productos). Los
       términos se buscan sin importar tildes, mayúsculas ni plural; en una frase deben aparecer
-      todas sus palabras.
+      todas sus palabras. Los códigos ONU son prefijos (4 dígitos = familia, 6 = clase, 8 =
+      producto): si un producto de la licitación cae bajo uno, suma 30. Solo se comparan en las
+      licitaciones cuyo detalle se leyó.
     </p>
     <div formArrayName="conceptos">
       @for (grupo of conceptos.controls; track grupo; let i = $index) {
@@ -71,6 +73,12 @@
             placeholder="términos separados por coma"
             [attr.aria-label]="'Términos del concepto ' + (i + 1)"
           ></textarea>
+          <input
+            class="codigos"
+            formControlName="codigos"
+            placeholder="códigos ONU, por ejemplo 451116, 82131603"
+            [attr.aria-label]="'Códigos ONU del concepto ' + (i + 1)"
+          />
           @if (conServidor) {
             <button
               type="button"
@@ -82,7 +90,10 @@
             </button>
           }
           @if (grupo.invalid && grupo.touched) {
-            <p class="text-xs notice notice-error">Cada concepto necesita nombre y términos.</p>
+            <p class="text-xs notice notice-error">
+              Cada concepto necesita nombre y términos o códigos ONU (solo números separados por
+              coma).
+            </p>
           }
         </div>
       } @empty {
@@ -108,6 +119,11 @@
       </select>
       <button type="button" class="btn btn-sm" (click)="agregarVacio()">+ Concepto propio</button>
     </div>
+    @if (cuantosDelTesauro()) {
+      <button type="button" class="btn btn-sm mt-1" (click)="actualizarDelTesauro()">
+        ↻ Actualizar {{ cuantosDelTesauro() }} conceptos desde el tesauro
+      </button>
+    }
   </fieldset>
 
   <div class="fg">
@@ -121,18 +137,6 @@
     <p class="text-xs faint">
       Saca la licitación del Top aunque calce con el mapa. Se busca en el título y la descripción.
     </p>
-  </div>
-
-  <div class="fg">
-    <label for="e-onu">Códigos de producto ONU (prefijos, separados por coma)</label>
-    <input id="e-onu" formControlName="codigosOnu" placeholder="4618, 2711" />
-    <p class="text-xs faint">
-      Cada producto de una licitación tiene un código ONU de 8 dígitos. Un prefijo de 4 dígitos
-      cubre una familia completa. Solo se puede comparar en las licitaciones cuyo detalle se leyó.
-    </p>
-    @if (form.controls.codigosOnu.invalid) {
-      <p class="text-xs notice notice-error">Solo números separados por coma.</p>
-    }
   </div>
 
   <div class="fg">
