@@ -20,7 +20,6 @@ export const PESOS = {
   categoriaOnu: 30,
   organismo: 10,
   montoSobreTope: -15,
-  reclamos: -5,
 } as const;
 
 const SIN_AFINIDAD: Omit<Afinidad, 'excluidaPor'> = { score: 0, conceptos: [], motivos: [] };
@@ -78,7 +77,6 @@ export class CalculadorCompatibilidad {
       s += PESOS.montoSobreTope;
       motivos.push('Monto sobre el máximo de la empresa');
     }
-    if (l.reclamos > 0) s += PESOS.reclamos;
 
     return {
       score: Math.min(100, Math.max(1, s)),

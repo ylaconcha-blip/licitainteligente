@@ -26,9 +26,13 @@ export class LicitacionCard {
     if (d === 0) return 'hoy';
     return d === null ? `hace más de ${this.config.barridoDias} días` : `hace ${d}d`;
   });
-  /** Borde rojo solo por datos reales del detalle: reclamos o convocatoria cerrada. */
+  /**
+   * Borde rojo solo si la convocatoria está cerrada. Los reclamos del organismo se muestran como
+   * cifra en la tarjeta y no restan puntos: casi todo organismo grande tiene alguno, y decidir si
+   * pesan (p. ej. 2.000+) queda en manos de quien oferta.
+   */
   protected readonly marcada = computed(() => {
     const l = this.licitacion();
-    return l.reclamos > 0 || l.convocatoria === 0;
+    return l.convocatoria === 0;
   });
 }
