@@ -66,6 +66,21 @@
         </button>
       }
     </div>
+    @if (pantallaAncha()) {
+      <div class="filters" role="group" aria-label="Dónde abrir la ficha">
+        @for (v of vistas; track v.valor) {
+          <button
+            type="button"
+            class="chip"
+            [class.active]="settings.vistaFicha() === v.valor"
+            [attr.aria-pressed]="settings.vistaFicha() === v.valor"
+            (click)="settings.setVistaFicha(v.valor)"
+          >
+            {{ v.texto }}
+          </button>
+        }
+      </div>
+    }
   </div>
 
   @if (store.estado() === 'en-vivo' && store.sinDetalle() > 0) {
@@ -85,39 +100,58 @@
     </div>
   }
 
-  @if (!store.visibles().length) {
-    <div class="loading">
-      @if (store.modo() !== 'todas' && store.analizadas().length) {
-        Ninguna licitación vigente calza con el mapa de búsqueda. Revisa los conceptos en Mis
-        empresas o mira "Todas las vigentes".
+  <div class="maestro-detalle" [class.lateral]="lateral()">
+    <div class="maestro">
+      @if (!store.visibles().length) {
+        <div class="loading">
+          @if (store.modo() !== 'todas' && store.analizadas().length) {
+            Ninguna licitación vigente calza con el mapa de búsqueda. Revisa los conceptos en Mis
+            empresas o mira "Todas las vigentes".
+          } @else {
+            Sin licitaciones para este filtro.
+          }
+        </div>
       } @else {
-        Sin licitaciones para este filtro.
+        <h4 class="sec-title">
+          {{
+            store.modo() === 'todas'
+              ? 'Todas las vigentes'
+              : 'Mejores ' + store.modo() + ' por afinidad'
+          }}
+          <span class="muted"
+            >· {{ store.visibles().length }} de {{ store.filtradas().length }}</span
+          >
+        </h4>
+        @for (l of store.visibles(); track l.codigo; let i = $index) {
+          <app-licitacion-card
+            [id]="'licitacion-' + l.codigo"
+            [licitacion]="l"
+            [posicion]="i + 1"
+            [seleccionada]="store.seleccionada()?.codigo === l.codigo"
+            [guardada]="guardadas.esGuardada('licitacion', l.codigo)"
+            (seleccionar)="store.seleccionar($event)"
+          />
+          @if (!lateral() && store.seleccionada()?.codigo === l.codigo) {
+            <app-licitacion-detail
+              class="detalle-en-lista"
+              [licitacion]="l"
+              (cerrar)="store.cerrar()"
+            />
+          }
+        }
       }
     </div>
-  } @else {
-    <h4 class="sec-title">
-      {{
-        store.modo() === 'todas'
-          ? 'Todas las vigentes'
-          : 'Mejores ' + store.modo() + ' por afinidad'
-      }}
-      <span class="muted">· {{ store.visibles().length }} de {{ store.filtradas().length }}</span>
-    </h4>
-    @for (l of store.visibles(); track l.codigo; let i = $index) {
-      <app-licitacion-card
-        [licitacion]="l"
-        [posicion]="i + 1"
-        [seleccionada]="store.seleccionada()?.codigo === l.codigo"
-        [guardada]="guardadas.esGuardada('licitacion', l.codigo)"
-        (seleccionar)="store.seleccionar($event)"
-      />
-      @if (store.seleccionada()?.codigo === l.codigo) {
-        <app-licitacion-detail
-          class="detalle-en-lista"
-          [licitacion]="l"
-          (cerrar)="store.cerrar()"
-        />
-      }
+    @if (lateral()) {
+      <aside class="detalle-lateral" aria-label="Ficha de la licitación">
+        @if (store.seleccionada(); as sel) {
+          <app-licitacion-detail [licitacion]="sel" (cerrar)="store.cerrar()" />
+        } @else {
+          <div class="detalle-vacio">
+            Elige una licitación de la lista para ver su ficha aquí.<br />
+            <span class="faint">Con una abierta, ↑ ↓ pasan a la anterior o la siguiente.</span>
+          </div>
+        }
+      </aside>
     }
-  }
+  </div>
 }

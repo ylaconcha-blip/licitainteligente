@@ -3,6 +3,9 @@ import { APP_CONFIG } from './config/app-config';
 import { ClavesObsoletas, StorageKeys } from './storage/storage-keys';
 import { StorageService } from './storage/storage.service';
 
+/** Dónde se abre la ficha de una licitación: al lado de la lista o bajo su tarjeta. */
+export type VistaFicha = 'lateral' | 'en-lista';
+
 /**
  * Ticket MP y URLs que configura el usuario, guardados en este navegador.
  * La clave de Anthropic no pasa por aquí: vive solo en el servidor.
@@ -28,6 +31,11 @@ export class SettingsStore {
         : ''),
   );
 
+  /** Preferencia de este navegador; en pantallas angostas la ficha siempre va en la lista. */
+  readonly vistaFicha = signal<VistaFicha>(
+    this.storage.readText(StorageKeys.vistaFicha) === 'en-lista' ? 'en-lista' : 'lateral',
+  );
+
   constructor() {
     for (const clave of Object.values(ClavesObsoletas)) this.storage.remove(clave);
   }
@@ -41,6 +49,11 @@ export class SettingsStore {
   setTicketMp(valor: string): void {
     this.ticketMp.set(valor.trim());
     this.storage.writeText(StorageKeys.ticketMp, valor.trim());
+  }
+
+  setVistaFicha(vista: VistaFicha): void {
+    this.vistaFicha.set(vista);
+    this.storage.writeText(StorageKeys.vistaFicha, vista === 'lateral' ? '' : vista);
   }
 
   setServidorLocal(valor: string): void {

@@ -12,6 +12,7 @@ export const StorageKeys = {
   proxyCompraAgil: 'li2.proxyCompraAgil',
   regionCompraAgil: 'li2.regionCompraAgil',
   servidorLocal: 'li2.servidorLocal',
+  vistaFicha: 'li2.vistaFicha',
   importacionLegada: 'li2.importacionLegada',
 } as const;
 

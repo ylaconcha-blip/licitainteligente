@@ -1154,3 +1154,29 @@ fieldset.mapa {
   margin: -0.25rem 0 0.75rem 1rem;
   border-left: 3px solid var(--accent, #185fa5);
 }
+.main.ancha {
+  max-width: 1480px;
+}
+.maestro-detalle.lateral {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 1rem;
+  align-items: start;
+}
+.detalle-lateral {
+  position: sticky;
+  top: 0.75rem;
+  max-height: calc(100vh - 1.5rem);
+  overflow-y: auto;
+}
+.detalle-lateral .panel {
+  margin: 0;
+}
+.detalle-vacio {
+  border: 1px dashed #d5d5cf;
+  border-radius: 10px;
+  padding: 2rem 1rem;
+  text-align: center;
+  color: #6b6b66;
+  font-size: 13px;
+}
