@@ -28,6 +28,11 @@ export interface AppConfig {
    * de este equipo: sin clave, cualquiera con la dirección usaría la clave de Anthropic.
    */
   readonly acceso: { readonly usuario: string; readonly clave: string } | null;
+  /**
+   * Los equipos de la red local (192.168.x.x, 10.x.x.x, 172.16–31.x.x) entran sin clave.
+   * Solo para el servidor de la casa: nunca en un hosting.
+   */
+  readonly redLocalSinClave: boolean;
 }
 
 const LOCALES = new Set(['127.0.0.1', 'localhost', '::1']);
@@ -35,6 +40,13 @@ const LOCALES = new Set(['127.0.0.1', 'localhost', '::1']);
 /** ¿El servidor queda expuesto a otros equipos? */
 export function escuchaFuera(config: Pick<AppConfig, 'host'>): boolean {
   return !LOCALES.has(config.host);
+}
+
+/** ¿Hay algo que controle quién entra? Obligatorio si el servidor escucha fuera del equipo. */
+export function tieneControlDeAcceso(
+  config: Pick<AppConfig, 'acceso' | 'redLocalSinClave'>,
+): boolean {
+  return config.acceso !== null || config.redLocalSinClave;
 }
 
 export const APP_CONFIG = Symbol('APP_CONFIG');
@@ -62,5 +74,6 @@ export function cargarConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     acceso: env['LI_CLAVE']
       ? { usuario: env['LI_USUARIO'] || 'licita', clave: env['LI_CLAVE'] }
       : null,
+    redLocalSinClave: env['LI_RED_LOCAL_SIN_CLAVE'] === '1',
   };
 }
