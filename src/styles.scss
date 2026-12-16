@@ -1154,29 +1154,29 @@ fieldset.mapa {
   margin: -0.25rem 0 0.75rem 1rem;
   border-left: 3px solid var(--accent, #185fa5);
 }
-.main.ancha {
-  max-width: 1480px;
+:root {
+  --ancho-ficha: min(46vw, 760px);
+  --alto-topbar: 3.4rem;
 }
-.maestro-detalle.lateral {
-  display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-  gap: 1rem;
-  align-items: start;
+/* Con ficha lateral abierta, el contenido deja libre la franja derecha que ocupa el panel. */
+.main.con-ficha {
+  max-width: none;
+  margin: 0 calc(var(--ancho-ficha) + 1.25rem) 0 1rem;
 }
+/* Panel fijo a la derecha, con scroll propio: sigue a la vista mientras se recorre la lista. */
 .detalle-lateral {
-  position: sticky;
-  top: 0.75rem;
-  max-height: calc(100vh - 1.5rem);
+  position: fixed;
+  top: calc(var(--alto-topbar) + 0.5rem);
+  right: 0.75rem;
+  bottom: 0.75rem;
+  width: var(--ancho-ficha);
   overflow-y: auto;
+  overscroll-behavior: contain;
+  z-index: 20;
+  border-radius: 12px;
+  box-shadow: 0 6px 24px rgb(0 0 0 / 0.12);
 }
 .detalle-lateral .panel {
   margin: 0;
-}
-.detalle-vacio {
-  border: 1px dashed #d5d5cf;
-  border-radius: 10px;
-  padding: 2rem 1rem;
-  text-align: center;
-  color: #6b6b66;
-  font-size: 13px;
+  min-height: 100%;
 }

@@ -11,15 +11,15 @@ import { LayoutStore } from '../../core/layout.store';
 import { SettingsStore, VistaFicha } from '../../core/settings.store';
 
 /**
- * Para listas con ficha (Top, Compra Ágil): dice si la ficha va al lado de la lista y, mientras
- * la vista esté abierta, pide a la página usar todo el ancho. Llamar en el constructor.
+ * Para listas con ficha (Top, Compra Ágil): dice si la ficha va en el panel lateral fijo y,
+ * mientras haya una abierta ahí, le hace espacio a la derecha. Llamar en el constructor.
  */
-export function usarFichaLateral(): Signal<boolean> {
+export function usarFichaLateral(abierta: Signal<boolean>): Signal<boolean> {
   const layout = inject(LayoutStore);
   const settings = inject(SettingsStore);
   const lateral = computed(() => layout.pantallaAncha() && settings.vistaFicha() === 'lateral');
-  effect(() => layout.anchoCompleto.set(lateral()));
-  inject(DestroyRef).onDestroy(() => layout.anchoCompleto.set(false));
+  effect(() => layout.fichaLateralAbierta.set(lateral() && abierta()));
+  inject(DestroyRef).onDestroy(() => layout.fichaLateralAbierta.set(false));
   return lateral;
 }
 

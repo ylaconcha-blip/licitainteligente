@@ -48,7 +48,7 @@
       }
     </div>
   }
-  <div class="maestro-detalle" [class.lateral]="lateral()">
+  <div class="maestro-detalle">
     <div class="maestro">
       @for (ca of store.visibles(); track ca.codigo; let i = $index) {
         <button
@@ -99,16 +99,9 @@
         }
       }
     </div>
-    @if (lateral()) {
+    @if (lateral() && seleccion()) {
       <aside class="detalle-lateral" aria-label="Ficha de la compra ágil">
-        @if (seleccion()) {
-          <ng-container *ngTemplateOutlet="ficha" />
-        } @else {
-          <div class="detalle-vacio">
-            Elige una compra de la lista para ver su ficha aquí.<br />
-            <span class="faint">Con una abierta, ↑ ↓ pasan a la anterior o la siguiente.</span>
-          </div>
-        }
+        <ng-container *ngTemplateOutlet="ficha" />
       </aside>
     }
   </div>

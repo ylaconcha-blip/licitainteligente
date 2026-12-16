@@ -13,7 +13,7 @@ import { LicitacionesStore } from './state/licitaciones.store';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-top-bar />
-    <main class="main" [class.ancha]="layout.anchoCompleto()">
+    <main class="main" [class.con-ficha]="layout.fichaLateralAbierta()">
       <app-settings-panel />
       <app-metrics-bar />
       <app-main-nav />

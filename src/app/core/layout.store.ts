@@ -10,8 +10,11 @@ export class LayoutStore {
 
   /** La pantalla es lo bastante ancha para lista y ficha lado a lado. */
   readonly pantallaAncha = signal(this.consulta?.matches ?? false);
-  /** Una página pidió usar todo el ancho de la ventana (en vez de la columna central). */
-  readonly anchoCompleto = signal(false);
+  /**
+   * Hay una ficha abierta en el panel lateral fijo: el contenido se corre a la izquierda para
+   * dejarle espacio, y el panel se queda a la vista aunque la lista se recorra.
+   */
+  readonly fichaLateralAbierta = signal(false);
 
   constructor() {
     const alCambiar = (e: MediaQueryListEvent) => this.pantallaAncha.set(e.matches);

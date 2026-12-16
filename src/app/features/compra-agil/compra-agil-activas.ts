@@ -1,5 +1,12 @@
 import { DatePipe, NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  OnInit,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { CompraAgilDetalle, REGIONES } from '../../domain/compra-agil';
 import { ClpPipe } from '../../shared/pipes/clp.pipe';
 import {
@@ -41,7 +48,7 @@ export class CompraAgilActivas implements OnInit {
     cargando: boolean;
   } | null>(null);
   /** La ficha va al lado de la lista (pantalla ancha y preferencia del usuario). */
-  protected readonly lateral = usarFichaLateral();
+  protected readonly lateral = usarFichaLateral(computed(() => !!this.seleccion()));
 
   ngOnInit(): void {
     void this.store.barrerSiCorresponde();

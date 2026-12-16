@@ -31,7 +31,7 @@ export class TopPage {
   protected readonly guardadas = inject(GuardadasStore);
   protected readonly opcionesTop = OPCIONES_TOP;
   /** La ficha va al lado de la lista (pantalla ancha y preferencia del usuario). */
-  protected readonly lateral = usarFichaLateral();
+  protected readonly lateral = usarFichaLateral(computed(() => !!this.store.seleccionada()));
 
   /** ↑ ↓ pasan a la licitación anterior o siguiente con la ficha abierta. */
   protected navegar(evento: KeyboardEvent): void {

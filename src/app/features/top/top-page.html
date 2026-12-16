@@ -86,7 +86,7 @@
     </div>
   }
 
-  <div class="maestro-detalle" [class.lateral]="lateral()">
+  <div class="maestro-detalle">
     <div class="maestro">
       @if (!store.visibles().length) {
         <div class="loading">
@@ -127,16 +127,9 @@
         }
       }
     </div>
-    @if (lateral()) {
+    @if (lateral() ? store.seleccionada() : null; as sel) {
       <aside class="detalle-lateral" aria-label="Ficha de la licitación">
-        @if (store.seleccionada(); as sel) {
-          <app-licitacion-detail [licitacion]="sel" (cerrar)="store.cerrar()" />
-        } @else {
-          <div class="detalle-vacio">
-            Elige una licitación de la lista para ver su ficha aquí.<br />
-            <span class="faint">Con una abierta, ↑ ↓ pasan a la anterior o la siguiente.</span>
-          </div>
-        }
+        <app-licitacion-detail [licitacion]="sel" (cerrar)="store.cerrar()" />
       </aside>
     }
   </div>
